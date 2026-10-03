@@ -1,0 +1,255 @@
+/* Global styles shared by every page. Colours and sizes come from the Sprint 1 design canvas.
+   Page-specific styles live in a .css file next to each page or component. */
+
+:root {
+  --navy: #1f3864;
+  --navy-hover: #2a4675;
+  --link: #2458a6;
+  --text: #16213a;
+  --text-2: #3a4560;
+  --muted: #566078;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --border: #e0e5ee;
+  --border-input: #c3ccdd;
+  --tint: #eef3fa;
+  --placeholder: #e3e8f0;
+  --error: #b3261e;
+  --radius: 10px;
+  --radius-card: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+/* ---------- Page layout ---------- */
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.page-narrow {
+  max-width: 900px;
+}
+.page-title {
+  font-size: 30px;
+  font-weight: 800;
+}
+.back-link {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- Buttons (used by Button.jsx and by links styled as buttons) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover {
+  text-decoration: none;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--navy);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--navy-hover);
+  color: #fff;
+}
+.btn-secondary {
+  background: #fff;
+  color: var(--navy);
+  border-color: var(--border-input);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--tint);
+  color: var(--navy);
+}
+.btn-danger {
+  background: #fff;
+  color: #9b2328;
+  border-color: #e0a9ac;
+}
+.btn-danger:hover:not(:disabled) {
+  background: #fbe3e3;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--link);
+  padding: 0 10px;
+}
+.btn-sm {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.btn-full {
+  width: 100%;
+}
+
+/* ---------- Form fields (used by Input, Select, TextArea) ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+}
+textarea.input {
+  height: auto;
+  min-height: 120px;
+  padding: 12px 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.input:focus {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+.input[readonly] {
+  background: var(--bg);
+  color: var(--muted);
+}
+.input-error {
+  border: 2px solid var(--error);
+}
+.field-error {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--error);
+}
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* ---------- Cards, badges, notes ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.section {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.section-title {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-green { background: #e2f2e8; color: #1b6139; }
+.badge-amber { background: #fff0d3; color: #7a4f00; }
+.badge-red   { background: #fbe3e3; color: #9b2328; }
+.badge-grey  { background: #eaedf2; color: #434c63; }
+.badge-blue  { background: #e1ebf9; color: #1d4a87; }
+
+.info-box {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--tint);
+  color: #243457;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Grid helpers that collapse to one column on phones */
+.grid-2, .grid-3 {
+  display: grid;
+  gap: 18px;
+}
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 700px) {
+  .page {
+    padding: 20px 16px 48px;
+    gap: 16px;
+  }
+  .page-title {
+    font-size: 24px;
+  }
+  .section {
+    padding: 18px;
+  }
+  .grid-2, .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Visually hidden but still read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
