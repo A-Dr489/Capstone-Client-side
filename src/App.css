@@ -175,6 +175,41 @@ textarea.input {
   color: var(--muted);
   line-height: 1.45;
 }
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.checkbox input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--navy);
+}
+.success-message {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1b6139;
+}
+
+/* The small centred card used by Register, Forgot/Reset password and Confirm email */
+.auth-card {
+  width: 100%;
+  max-width: 560px;
+  margin: 48px auto;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.auth-card-title {
+  font-size: 28px;
+  font-weight: 800;
+}
 
 /* ---------- Cards, badges, notes ---------- */
 .card {
@@ -241,6 +276,15 @@ textarea.input {
   }
   .grid-2, .grid-3 {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .auth-card {
+    margin: 0;
+    padding: 24px 20px;
+    border: none;
+    border-radius: 0;
+  }
+  .auth-card-title {
+    font-size: 24px;
   }
 }
 

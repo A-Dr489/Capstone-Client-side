@@ -1,0 +1,93 @@
+/* Desktop: summary card on the left, sections on the right. Phone: one column. */
+.profile-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.profile-summary {
+  width: 320px;
+  flex-shrink: 0;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.profile-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.profile-name p {
+  font-size: 20px;
+  font-weight: 800;
+}
+.profile-rows {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.profile-main {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* A label on the left and a value or badge on the right */
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid #edf0f5;
+  font-size: 15px;
+  text-align: left;
+}
+.profile-row > span:first-child {
+  color: var(--muted);
+}
+.profile-row-first {
+  border-top: none;
+}
+.profile-row .profile-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+
+.profile-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .profile-layout {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .profile-summary {
+    width: 100%;
+    padding: 20px;
+  }
+  .profile-main {
+    gap: 16px;
+  }
+  .profile-actions .btn {
+    width: 100%;
+  }
+}

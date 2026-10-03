@@ -74,6 +74,75 @@
   background: var(--tint);
 }
 
+/* Text next to the messages/notifications icons, shown only in the phone menu */
+.navbar-phone-label {
+  display: none;
+}
+
+/* Avatar button and its drop-down (desktop) */
+.navbar-user {
+  position: relative;
+  margin-left: 8px;
+}
+.navbar-avatar-button {
+  display: flex;
+  padding: 2px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.navbar-avatar-button:focus-visible {
+  outline: 2px solid var(--link);
+}
+.navbar-user-menu {
+  display: none;
+  position: absolute;
+  top: 48px;
+  right: 0;
+  z-index: 30;
+  min-width: 240px;
+  flex-direction: column;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 12px 24px rgba(22, 33, 58, 0.12);
+}
+.navbar-user-menu.open {
+  display: flex;
+}
+.navbar-user-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+.navbar-user-menu a,
+.navbar-user-menu button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.navbar-user-menu a:hover,
+.navbar-user-menu button:hover {
+  background: var(--tint);
+  color: var(--navy);
+  text-decoration: none;
+}
+
 /* The hamburger button only shows on phones */
 .navbar-toggle {
   display: none;
@@ -133,5 +202,43 @@
   }
   .navbar-actions .btn {
     flex: 1;
+  }
+
+  /* In the phone menu the icons become full rows with their text,
+     and the avatar menu is always open as a plain list */
+  .navbar-actions .icon-button {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .navbar-phone-label {
+    display: inline;
+  }
+  .navbar-user {
+    width: 100%;
+    margin-left: 0;
+  }
+  .navbar-avatar-button {
+    display: none;
+  }
+  .navbar-user-menu {
+    display: flex;
+    position: static;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .navbar-user-name {
+    padding: 12px 4px;
+  }
+  .navbar-user-menu a,
+  .navbar-user-menu button {
+    padding: 12px 4px;
   }
 }

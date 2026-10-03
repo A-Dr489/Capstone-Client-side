@@ -9,6 +9,50 @@ function createMockDb() {
   return {
     currentUserId: null, // who is "logged in"; the real backend uses the cookie instead
 
+    // The demo accounts listed on the login page. All use the password "password1".
+    // `password` exists only here; the mock routes never send it to the page.
+    users: [
+      {
+        id: 1,
+        fullName: 'Dara Kamal',
+        email: 'renter@roombnb.test',
+        password: 'password1',
+        phone: '+9647701234567',
+        role: 'user',
+        emailVerified: true,
+        identityStatus: 'unverified',
+        profilePhotoUrl: null,
+        lateCancellations: 0,
+        createdAt: '2026-09-14T09:00:00Z',
+      },
+      {
+        id: 2,
+        fullName: 'Shilan Omer',
+        email: 'owner@roombnb.test',
+        password: 'password1',
+        phone: '+9647509876543',
+        role: 'owner',
+        emailVerified: true,
+        identityStatus: 'verified',
+        profilePhotoUrl: null,
+        lateCancellations: 0,
+        createdAt: '2026-09-02T09:00:00Z',
+      },
+      {
+        id: 3,
+        fullName: 'RoomBnB Admin',
+        email: 'admin@roombnb.test',
+        password: 'password1',
+        phone: '+9647711111111',
+        role: 'admin',
+        emailVerified: true,
+        identityStatus: 'unverified',
+        profilePhotoUrl: null,
+        lateCancellations: 0,
+        createdAt: '2026-09-01T09:00:00Z',
+      },
+    ],
+
     categories: [
       { id: 1, name: 'Meeting room', slug: 'meeting-room' },
       { id: 2, name: 'Study room', slug: 'study-room' },

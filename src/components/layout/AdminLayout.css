@@ -57,6 +57,34 @@
   color: var(--navy);
 }
 
+/* Name and "Log out" at the bottom of the sidebar */
+.admin-account {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 6px 0;
+  border-top: 1px solid #3b5a91;
+  color: #d5deee;
+  font-size: 14px;
+}
+.admin-account button {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #5873a3;
+  border-radius: var(--radius);
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-account button:hover {
+  background: var(--navy-hover);
+}
+
 .admin-main {
   flex-grow: 1;
   min-width: 0;
@@ -78,5 +106,11 @@
   }
   .admin-links a {
     white-space: nowrap;
+  }
+  .admin-account {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
   }
 }
