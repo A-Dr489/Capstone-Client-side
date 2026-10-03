@@ -21,14 +21,14 @@ export const admin = { ...baseUser, id: 3, fullName: 'RoomBnB Admin', email: 'ad
 
 // Makes the fake apiCall answer like the backend would.
 //   fakeApi({ 'get /auth/me': { user: renter }, 'post /auth/login': (data) => ({ user: owner }) })
-// A value is returned as the response body; a function is called with the request body.
+// A value is returned as the response body; a function is called with (request body, query params).
 // A request with no answer fails with 401, like a request without a login cookie.
 export function fakeApi(answers) {
   apiCall.mockReset()
-  apiCall.mockImplementation(async (method, url, data) => {
+  apiCall.mockImplementation(async (method, url, data, params) => {
     const answer = answers[`${method} ${url}`]
     if (answer === undefined) throw backendError(401, 'Please log in.')
-    return typeof answer === 'function' ? answer(data) : answer
+    return typeof answer === 'function' ? answer(data, params) : answer
   })
 }
 

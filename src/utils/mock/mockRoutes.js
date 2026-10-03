@@ -4,7 +4,7 @@
 // When the backend finishes an endpoint, delete its entry from `routes` below.
 // apiCall then finds no mock for that URL and calls the real API instead.
 
-import { db } from './mockData'
+import { db, rememberLogin } from './mockData'
 
 const MOCK_DELAY_MS = import.meta.env.MODE === 'test' ? 0 : 300
 
@@ -34,7 +34,10 @@ const routes = [
         createdAt: new Date().toISOString(),
       }
       db.users.push(user)
-      db.currentUserId = user.id // registering also logs you in
+      // Registering also logs you in. (A new account is lost on refresh, like all mock changes,
+      // so after a refresh you are logged out again.)
+      db.currentUserId = user.id
+      rememberLogin(user.id)
       return { user: publicUser(user) }
     },
   },
@@ -45,6 +48,7 @@ const routes = [
       const user = db.users.find((u) => u.email === data.email.toLowerCase() && u.password === data.password)
       if (!user) fail(401, 'Wrong email or password.')
       db.currentUserId = user.id
+      rememberLogin(user.id)
       return { user: publicUser(user) }
     },
   },
@@ -53,6 +57,7 @@ const routes = [
     path: '/auth/logout',
     handler: () => {
       db.currentUserId = null
+      rememberLogin(null)
       return { ok: true }
     },
   },
@@ -120,6 +125,93 @@ const routes = [
     },
   },
 
+  // ---------- Phase 1.C: owner identity verification ----------
+  {
+    method: 'get',
+    path: '/verification/identity',
+    handler: () => {
+      const latest = latestSubmission(currentUser().id)
+      return { verification: latest ? ownView(latest) : null }
+    },
+  },
+  {
+    method: 'post',
+    path: '/verification/identity',
+    handler: ({ data }) => {
+      const user = currentUser()
+      if (!user.emailVerified) fail(403, 'Confirm your email first.')
+      if (user.identityStatus === 'pending') fail(409, 'Your ID is already being reviewed.')
+      if (user.identityStatus === 'verified') fail(409, 'Your ID is already verified.')
+      const front = data.get('idFront')
+      const back = data.get('idBack')
+      if (!front || !back) fail(400, 'Upload both sides of your ID.')
+
+      const submission = {
+        id: db.identityVerifications.length + 1,
+        userId: user.id,
+        status: 'pending',
+        rejectionReason: null,
+        createdAt: new Date().toISOString(),
+        reviewedAt: null,
+        // Local preview URLs stand in for the private storage links
+        idFrontUrl: URL.createObjectURL ? URL.createObjectURL(front) : 'front.jpg',
+        idBackUrl: URL.createObjectURL ? URL.createObjectURL(back) : 'back.jpg',
+      }
+      db.identityVerifications.push(submission)
+      user.identityStatus = 'pending'
+      return { verification: ownView(submission) }
+    },
+  },
+  {
+    method: 'get',
+    path: '/admin/identity',
+    handler: ({ query }) => {
+      currentAdmin()
+      const status = query.status || 'pending'
+      const items = db.identityVerifications.filter((v) => v.status === status)
+      // Pending: oldest first, so nobody waits forever. Decided ones: newest decision first.
+      if (status === 'pending') items.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      else items.sort((a, b) => b.reviewedAt.localeCompare(a.reviewedAt))
+      return { items: items.map(adminListView), total: items.length }
+    },
+  },
+  {
+    method: 'get',
+    path: '/admin/identity/:id',
+    handler: ({ params }) => {
+      currentAdmin()
+      return { verification: adminDetailView(findSubmission(params.id)) }
+    },
+  },
+  {
+    method: 'post',
+    path: '/admin/identity/:id/approve',
+    handler: ({ params }) => {
+      currentAdmin()
+      const submission = findSubmission(params.id)
+      if (submission.status !== 'pending') fail(409, 'This submission was already reviewed.')
+      submission.status = 'approved'
+      submission.reviewedAt = new Date().toISOString()
+      db.users.find((u) => u.id === submission.userId).identityStatus = 'verified'
+      return { verification: adminDetailView(submission) }
+    },
+  },
+  {
+    method: 'post',
+    path: '/admin/identity/:id/reject',
+    handler: ({ params, data }) => {
+      currentAdmin()
+      const submission = findSubmission(params.id)
+      if (submission.status !== 'pending') fail(409, 'This submission was already reviewed.')
+      if (!data.reason || !data.reason.trim()) fail(400, 'Please fix the highlighted fields.', { reason: 'Write a reason.' })
+      submission.status = 'rejected'
+      submission.rejectionReason = data.reason.trim()
+      submission.reviewedAt = new Date().toISOString()
+      db.users.find((u) => u.id === submission.userId).identityStatus = 'rejected'
+      return { verification: adminDetailView(submission) }
+    },
+  },
+
   // ---------- Phase 1.D: listings ----------
   { method: 'get', path: '/categories', handler: () => ({ items: db.categories }) },
   { method: 'get', path: '/amenities', handler: () => ({ items: db.amenities }) },
@@ -130,6 +222,63 @@ function currentUser() {
   const user = db.users.find((u) => u.id === db.currentUserId)
   if (!user) fail(401, 'Please log in.')
   return user
+}
+
+// The logged-in user if they are an admin; 403 otherwise.
+function currentAdmin() {
+  const user = currentUser()
+  if (user.role !== 'admin') fail(403, 'Only admins can do this.')
+  return user
+}
+
+function findSubmission(id) {
+  const submission = db.identityVerifications.find((v) => v.id === Number(id))
+  if (!submission) fail(404, 'Submission not found.')
+  return submission
+}
+
+function latestSubmission(userId) {
+  const mine = db.identityVerifications.filter((v) => v.userId === userId)
+  return mine[mine.length - 1] || null
+}
+
+// What the owner sees about their own submission (never the photo links).
+function ownView(submission) {
+  const { id, status, rejectionReason, createdAt, reviewedAt } = submission
+  return { id, status, rejectionReason, createdAt, reviewedAt }
+}
+
+// One row of the admin queue.
+function adminListView(submission) {
+  const user = db.users.find((u) => u.id === submission.userId)
+  const earlier = db.identityVerifications.filter((v) => v.userId === user.id && v.id < submission.id)
+  return {
+    ...ownView(submission),
+    isResubmission: earlier.length > 0,
+    user: { id: user.id, fullName: user.fullName, email: user.email },
+  }
+}
+
+// One submission opened by the admin: the row, more about the user, the last rejection and the photo links.
+function adminDetailView(submission) {
+  const user = db.users.find((u) => u.id === submission.userId)
+  const earlier = db.identityVerifications.filter((v) => v.userId === user.id && v.id < submission.id)
+  const lastRejected = earlier.filter((v) => v.status === 'rejected').pop()
+  return {
+    ...adminListView(submission),
+    previousRejectionReason: lastRejected ? lastRejected.rejectionReason : null,
+    idFrontUrl: submission.idFrontUrl,
+    idBackUrl: submission.idBackUrl,
+    user: {
+      id: user.id,
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone,
+      emailVerified: user.emailVerified,
+      profilePhotoUrl: user.profilePhotoUrl,
+      createdAt: user.createdAt,
+    },
+  }
 }
 
 // A copy of the user without the password, which the real API never sends.

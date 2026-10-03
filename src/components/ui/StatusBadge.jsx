@@ -14,6 +14,9 @@ const looks = {
   unverified: ['grey', 'Not verified'],
   pending: ['amber', 'In review'],
   verified: ['green', 'Verified'],
+  // identity_verifications.status (admin queue)
+  approved: ['green', 'Approved'],
+  resubmitted: ['blue', 'Resubmitted'],
   // visit slots
   free: ['grey', 'Free'],
   booked: ['blue', 'Booked'],

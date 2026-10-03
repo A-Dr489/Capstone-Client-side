@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
 import { formatMonthYear } from '../../utils/format'
-import { passwordError, phoneError, toFullPhone, toLocalPhone } from '../../utils/validation'
+import { imageFileError, passwordError, phoneError, toFullPhone, toLocalPhone } from '../../utils/validation'
 import Avatar from '../../components/ui/Avatar'
 import Button from '../../components/ui/Button'
 import ErrorMessage from '../../components/ui/ErrorMessage'
@@ -19,7 +19,6 @@ const idBadges = {
   verified: ['green', 'Owner ID: verified'],
   rejected: ['red', 'Owner ID: not approved'],
 }
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 
 // FR-02: the logged-in user's own profile: details, photo, password, and the
 // email / owner-ID status. Only reachable when logged in (ProtectedRoute).
@@ -71,16 +70,11 @@ export default function ProfilePage() {
     const file = event.target.files[0]
     event.target.value = '' // lets the same file be chosen again after an error
     if (!file) return
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setPhotoError('Choose a JPG, PNG or WebP image.')
-      return
-    }
-    if (file.size > MAX_PHOTO_BYTES) {
-      setPhotoError('The photo must be 5 MB or smaller.')
-      return
-    }
+    const problem = imageFileError(file)
+    setPhotoError(problem)
+    if (problem) return
 
-    setPhotoError('')
+
     setUploadingPhoto(true)
     try {
       const formData = new FormData()

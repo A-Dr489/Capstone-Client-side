@@ -5,7 +5,14 @@ import './FileInput.css'
 // A dashed drop box for choosing one image, with a preview once a file is picked.
 //   <FileInput label="ID card – front" file={front} onChange={setFront} />
 // `file` is a File object (or null). `onChange` receives the new File.
-export default function FileInput({ label, file, onChange, hint = 'JPG or PNG, up to 5 MB', accept = 'image/*', error }) {
+export default function FileInput({
+  label,
+  file,
+  onChange,
+  hint = 'JPG, PNG or WebP, up to 5 MB',
+  accept = 'image/jpeg,image/png,image/webp',
+  error,
+}) {
   function handleChange(event) {
     const chosen = event.target.files[0]
     if (chosen) onChange(chosen)

@@ -32,6 +32,13 @@ export function toLocalPhone(fullPhone) {
   return digits.length === 10 ? `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}` : digits
 }
 
+// Photos (profile photo, ID card): JPG, PNG or WebP, up to 5 MB. The backend has the same limits.
+export function imageFileError(file) {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return 'Choose a JPG, PNG or WebP image.'
+  if (file.size > 5 * 1024 * 1024) return 'The photo must be 5 MB or smaller.'
+  return ''
+}
+
 // Keeps only the digits and drops a leading 0.
 function phoneDigits(localPhone) {
   return localPhone.replace(/\D/g, '').replace(/^0/, '')

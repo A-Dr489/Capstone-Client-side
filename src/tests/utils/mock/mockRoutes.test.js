@@ -47,6 +47,13 @@ describe('mock auth routes', () => {
     })
   })
 
+  it('remembers who is logged in for the tab, so a reload keeps you logged in', async () => {
+    await call('post', '/auth/login', { email: 'renter@roombnb.test', password: 'password1' })
+    expect(sessionStorage.getItem('roombnb-mock-user-id')).toBe('1')
+    await call('post', '/auth/logout')
+    expect(sessionStorage.getItem('roombnb-mock-user-id')).toBeNull()
+  })
+
   it('answers /auth/me with 401 after logout', async () => {
     await call('post', '/auth/login', { email: 'renter@roombnb.test', password: 'password1' })
     await call('post', '/auth/logout')
@@ -72,6 +79,51 @@ describe('mock auth routes', () => {
 
     await call('patch', '/users/me/password', { currentPassword: 'password1', newPassword: 'newpass123' })
     expect(db.users[0].password).toBe('newpass123')
+  })
+})
+
+describe('mock identity routes', () => {
+  beforeEach(() => resetMockDb())
+
+  const logInAs = (email) => call('post', '/auth/login', { email, password: 'password1' })
+
+  it('runs the whole flow: submit → admin queue → approve → verified', async () => {
+    await logInAs('renter@roombnb.test')
+    const formData = new FormData()
+    formData.append('idFront', new File(['x'], 'f.jpg', { type: 'image/jpeg' }))
+    formData.append('idBack', new File(['x'], 'b.jpg', { type: 'image/jpeg' }))
+    const { verification } = await call('post', '/verification/identity', formData)
+    expect(verification.status).toBe('pending')
+    expect(verification).not.toHaveProperty('idFrontUrl') // the owner never gets the photo links
+
+    await logInAs('admin@roombnb.test')
+    const queue = await findMockHandler('get', '/admin/identity')(null, { status: 'pending' })
+    expect(queue.items.map((item) => item.user.fullName)).toContain('Dara Kamal')
+
+    await call('post', `/admin/identity/${verification.id}/approve`)
+    expect(db.users[0].identityStatus).toBe('verified')
+  })
+
+  it('marks a second submission as a resubmission and returns the last rejection reason', async () => {
+    await logInAs('admin@roombnb.test')
+    const { verification } = await call('get', '/admin/identity/3') // Lana's second try
+    expect(verification.isResubmission).toBe(true)
+    expect(verification.previousRejectionReason).toMatch(/blurry/)
+  })
+
+  it('needs a reason to reject, and refuses non-admins', async () => {
+    await logInAs('admin@roombnb.test')
+    await expect(call('post', '/admin/identity/4/reject', { reason: ' ' })).rejects.toMatchObject({ status: 400 })
+
+    await logInAs('owner@roombnb.test')
+    await expect(call('get', '/admin/identity')).rejects.toMatchObject({ status: 403 })
+  })
+
+  it('refuses a submission with only one side', async () => {
+    await logInAs('renter@roombnb.test')
+    const formData = new FormData()
+    formData.append('idFront', new File(['x'], 'f.jpg', { type: 'image/jpeg' }))
+    await expect(call('post', '/verification/identity', formData)).rejects.toMatchObject({ status: 400 })
   })
 })
 
