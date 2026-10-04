@@ -78,7 +78,7 @@ export default function RegisterPage() {
           value={form.phone}
           onChange={handleChange}
           error={errors.phone}
-          hint="Shared with the other person only after a booking is confirmed."
+          hint="Shown on the spaces you list, and to the owners of the spaces you book."
         />
         <Input
           label="Password"

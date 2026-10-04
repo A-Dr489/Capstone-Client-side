@@ -12,6 +12,8 @@ describe('format helpers', () => {
     expect(formatDate('2026-10-07T13:00:00Z')).toBe('Wed 7 Oct 2026')
     // 22:30 UTC on the 7th is already 01:30 on the 8th in Sulaimani
     expect(formatDate('2026-10-07T22:30:00Z')).toBe('Thu 8 Oct 2026')
+    // regression: some browsers write "Sept"; every month must be 3 letters
+    expect(formatDate('2026-09-20T12:00:00Z')).toBe('Sun 20 Sep 2026')
   })
 
   it('formats times as 24-hour Sulaimani time', () => {

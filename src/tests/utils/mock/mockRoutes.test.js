@@ -127,6 +127,60 @@ describe('mock identity routes', () => {
   })
 })
 
+describe('mock space routes', () => {
+  beforeEach(() => resetMockDb())
+
+  const logInAs = (email) => call('post', '/auth/login', { email, password: 'password1' })
+
+  it("lists only the owner's own spaces as dashboard cards", async () => {
+    await logInAs('owner@roombnb.test')
+    const { items } = await call('get', '/spaces/mine')
+    expect(items.map((s) => s.status)).toEqual(['published', 'visit_scheduled', 'awaiting_visit', 'draft', 'rejected'])
+    expect(items[0]).toMatchObject({ categoryName: 'Study room', hourlyPriceIqd: 15000 })
+
+    await logInAs('renter@roombnb.test')
+    expect((await call('get', '/spaces/mine')).items).toHaveLength(0)
+    await expect(call('get', '/spaces/1/manage')).rejects.toMatchObject({ status: 404 }) // not theirs
+  })
+
+  it('refuses to submit without an approved ID (403), then with missing fields (400)', async () => {
+    await logInAs('renter@roombnb.test')
+    const { space } = await call('post', '/spaces', { title: 'My room' })
+    await expect(call('post', `/spaces/${space.id}/submit`, { ownershipDeclared: true })).rejects.toMatchObject({ status: 403 })
+
+    db.users[0].identityStatus = 'verified'
+    await expect(call('post', `/spaces/${space.id}/submit`, { ownershipDeclared: false })).rejects.toMatchObject({
+      status: 400,
+      fields: expect.objectContaining({ location: expect.any(String), photos: expect.any(String), ownershipDeclared: expect.any(String) }),
+    })
+  })
+
+  it('submits a complete draft', async () => {
+    await logInAs('owner@roombnb.test')
+    await call('patch', '/spaces/4', { capacity: 50, lat: 35.5, lng: 45.4, landmark: 'Near the bazaar', hourlyPriceIqd: 60000 })
+    const formData = new FormData()
+    formData.append('photos', new File(['x'], 'a.jpg', { type: 'image/jpeg' }))
+    await call('post', '/spaces/4/photos', formData)
+
+    const { space } = await call('post', '/spaces/4/submit', { ownershipDeclared: true })
+    expect(space.status).toBe('awaiting_visit')
+    expect(space.ownershipDeclaredAt).not.toBeNull()
+  })
+
+  it('sends a live space back for a visit when it moves or holds more people, not for other edits', async () => {
+    await logInAs('owner@roombnb.test')
+    expect((await call('patch', '/spaces/1', { title: 'New title', capacity: 5 })).space.status).toBe('published')
+    expect((await call('patch', '/spaces/1', { capacity: 12 })).space.status).toBe('awaiting_visit')
+  })
+
+  it('keeps at most 10 photos', async () => {
+    await logInAs('owner@roombnb.test')
+    const formData = new FormData()
+    for (let i = 0; i < 9; i++) formData.append('photos', new File(['x'], `${i}.jpg`, { type: 'image/jpeg' }))
+    await expect(call('post', '/spaces/1/photos', formData)).rejects.toMatchObject({ status: 400 }) // 2 + 9 = 11
+  })
+})
+
 describe('fail', () => {
   it('throws an Error shaped like the ones apiCall throws', () => {
     expect(() => fail(403, 'Not allowed', { a: 'b' })).toThrow(

@@ -14,6 +14,7 @@ import ResetPasswordPage from './pages/account/ResetPasswordPage'
 import ProfilePage from './pages/account/ProfilePage'
 import IdentityVerificationPage from './pages/host/IdentityVerificationPage'
 import HostDashboardPage from './pages/host/HostDashboardPage'
+import NewSpacePage from './pages/host/NewSpacePage'
 import SpaceFormPage from './pages/host/SpaceFormPage'
 import SpaceAvailabilityPage from './pages/host/SpaceAvailabilityPage'
 import BookVisitPage from './pages/host/BookVisitPage'
@@ -50,7 +51,7 @@ export default function App() {
           <Route element={<ProtectedRoute needEmail />}>
             <Route path="/host" element={<HostDashboardPage />} />
             <Route path="/host/verify-id" element={<IdentityVerificationPage />} />
-            <Route path="/host/spaces/new" element={<SpaceFormPage />} />
+            <Route path="/host/spaces/new" element={<NewSpacePage />} />
             <Route path="/host/spaces/:id/edit" element={<SpaceFormPage />} />
             <Route path="/host/spaces/:id/availability" element={<SpaceAvailabilityPage />} />
             <Route path="/host/spaces/:id/visit" element={<BookVisitPage />} />

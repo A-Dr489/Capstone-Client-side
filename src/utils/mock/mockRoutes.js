@@ -215,7 +215,205 @@ const routes = [
   // ---------- Phase 1.D: listings ----------
   { method: 'get', path: '/categories', handler: () => ({ items: db.categories }) },
   { method: 'get', path: '/amenities', handler: () => ({ items: db.amenities }) },
+  {
+    method: 'get',
+    path: '/spaces/mine',
+    handler: () => {
+      const user = currentUser()
+      const mine = db.spaces.filter((s) => s.ownerId === user.id && s.status !== 'deleted')
+      return { items: mine.map(spaceCard), total: mine.length }
+    },
+  },
+  {
+    method: 'post',
+    path: '/spaces',
+    handler: ({ data }) => {
+      const user = currentUser()
+      if (!user.emailVerified) fail(403, 'Confirm your email first.')
+      if (!data.title || !data.title.trim()) fail(400, 'Please fix the highlighted fields.', { title: 'Give your space a title.' })
+      const now = new Date().toISOString()
+      const created = {
+        id: db.spaces.length + 1,
+        ownerId: user.id,
+        status: 'draft',
+        title: data.title.trim(),
+        description: '',
+        categoryId: null,
+        capacity: null,
+        areaM2: null,
+        city: 'Sulaimani',
+        lat: null,
+        lng: null,
+        landmark: '',
+        addressText: '',
+        amenityIds: [],
+        extraFeatures: [],
+        hourlyPriceIqd: null,
+        securityDepositIqd: null,
+        paymentTiming: 'start',
+        houseRules: '',
+        photos: [],
+        rejectionReason: null,
+        ownershipDeclaredAt: null,
+        publishedAt: null,
+        createdAt: now,
+        updatedAt: now,
+      }
+      db.spaces.push(created)
+      return { space: created }
+    },
+  },
+  { method: 'get', path: '/spaces/:id/manage', handler: ({ params }) => ({ space: ownSpace(params.id) }) },
+  {
+    method: 'patch',
+    path: '/spaces/:id',
+    handler: ({ params, data }) => {
+      const found = ownSpace(params.id)
+      if (data.title !== undefined && !data.title.trim()) {
+        fail(400, 'Please fix the highlighted fields.', { title: 'Give your space a title.' })
+      }
+      // PLAN.md decision 5: a live space needs a new visit if it moves or holds more people
+      const moved = data.lat !== undefined && (data.lat !== found.lat || data.lng !== found.lng)
+      const bigger = data.capacity !== undefined && data.capacity > found.capacity
+      for (const key of EDITABLE_SPACE_FIELDS) {
+        if (data[key] !== undefined) found[key] = data[key]
+      }
+      if (['published', 'paused'].includes(found.status) && (moved || bigger)) found.status = 'awaiting_visit'
+      found.updatedAt = new Date().toISOString()
+      return { space: found }
+    },
+  },
+  {
+    method: 'post',
+    path: '/spaces/:id/photos',
+    handler: ({ params, data }) => {
+      const found = ownSpace(params.id)
+      const files = data.getAll('photos')
+      if (found.photos.length + files.length > 10) fail(400, 'A space can have at most 10 photos.')
+      for (const file of files) {
+        found.photos.push({
+          id: db.nextPhotoId++,
+          url: URL.createObjectURL ? URL.createObjectURL(file) : file.name,
+          position: found.photos.length,
+        })
+      }
+      return { photos: found.photos }
+    },
+  },
+  {
+    method: 'delete',
+    path: '/spaces/:id/photos/:photoId',
+    handler: ({ params }) => {
+      const found = ownSpace(params.id)
+      found.photos = found.photos
+        .filter((p) => p.id !== Number(params.photoId))
+        .map((p, index) => ({ ...p, position: index }))
+      return { photos: found.photos }
+    },
+  },
+  {
+    method: 'put',
+    path: '/spaces/:id/photos/order',
+    handler: ({ params, data }) => {
+      const found = ownSpace(params.id)
+      found.photos = data.photoIds.map((photoId, index) => ({
+        ...found.photos.find((p) => p.id === photoId),
+        position: index,
+      }))
+      return { photos: found.photos }
+    },
+  },
+  {
+    method: 'post',
+    path: '/spaces/:id/submit',
+    handler: ({ params, data }) => {
+      const found = ownSpace(params.id)
+      const user = currentUser()
+      if (user.identityStatus !== 'verified') fail(403, 'Your ID must be approved before you can submit a space.')
+      if (!['draft', 'rejected'].includes(found.status)) fail(409, 'This space has already been submitted.')
+      const missing = missingForSubmit(found, data.ownershipDeclared)
+      if (Object.keys(missing).length > 0) fail(400, 'Fill in the highlighted fields to submit.', missing)
+      found.status = 'awaiting_visit'
+      found.rejectionReason = null
+      found.ownershipDeclaredAt = new Date().toISOString()
+      return { space: found }
+    },
+  },
+  {
+    method: 'post',
+    path: '/spaces/:id/pause',
+    handler: ({ params }) => {
+      const found = ownSpace(params.id)
+      if (found.status !== 'published') fail(409, 'Only a live space can be paused.')
+      found.status = 'paused'
+      return { space: found }
+    },
+  },
+  {
+    method: 'post',
+    path: '/spaces/:id/unpause',
+    handler: ({ params }) => {
+      const found = ownSpace(params.id)
+      if (found.status !== 'paused') fail(409, 'This space is not paused.')
+      found.status = 'published'
+      return { space: found }
+    },
+  },
+  {
+    method: 'delete',
+    path: '/spaces/:id',
+    handler: ({ params }) => {
+      ownSpace(params.id).status = 'deleted' // soft delete; the mock has no bookings yet, so never 409
+      return { ok: true }
+    },
+  },
 ]
+
+// The fields an owner may change with PATCH /spaces/:id.
+const EDITABLE_SPACE_FIELDS = [
+  'title', 'description', 'categoryId', 'capacity', 'areaM2', 'city', 'lat', 'lng', 'landmark', 'addressText',
+  'amenityIds', 'extraFeatures', 'hourlyPriceIqd', 'securityDepositIqd', 'paymentTiming', 'houseRules',
+]
+
+// The logged-in user's own space (or any space for an admin); 404 otherwise, like the backend.
+function ownSpace(id) {
+  const user = currentUser()
+  const found = db.spaces.find((s) => s.id === Number(id) && s.status !== 'deleted')
+  if (!found || (found.ownerId !== user.id && user.role !== 'admin')) fail(404, 'Space not found.')
+  return found
+}
+
+// What submitting needs (PLAN.md, POST /spaces/:id/submit), as field errors.
+function missingForSubmit(found, ownershipDeclared) {
+  const missing = {}
+  if (!found.categoryId) missing.categoryId = 'Choose a category.'
+  if (!found.capacity) missing.capacity = 'Enter how many people fit.'
+  if (found.lat === null) missing.location = 'Put the pin on the building entrance.'
+  if (!found.landmark.trim()) missing.landmark = 'Add a nearby landmark.'
+  if (!found.hourlyPriceIqd) missing.hourlyPriceIqd = 'Enter the hourly price.'
+  if (found.photos.length === 0) missing.photos = 'Add at least one photo.'
+  if (!ownershipDeclared) missing.ownershipDeclared = 'Tick this box to submit.'
+  return missing
+}
+
+// One card on the host dashboard.
+function spaceCard(s) {
+  const category = db.categories.find((c) => c.id === s.categoryId)
+  const cover = [...s.photos].sort((a, b) => a.position - b.position)[0]
+  return {
+    id: s.id,
+    title: s.title,
+    status: s.status,
+    categoryName: category ? category.name : null,
+    capacity: s.capacity,
+    city: s.city,
+    hourlyPriceIqd: s.hourlyPriceIqd,
+    coverPhotoUrl: cover ? cover.url : null,
+    rejectionReason: s.rejectionReason,
+    publishedAt: s.publishedAt,
+    updatedAt: s.updatedAt,
+  }
+}
 
 // The logged-in user, or a 401 like the backend gives without a valid cookie.
 function currentUser() {

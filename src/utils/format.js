@@ -17,7 +17,8 @@ export function formatDate(isoString) {
     year: 'numeric',
   }).formatToParts(new Date(isoString))
   const get = (type) => parts.find((p) => p.type === type).value
-  return `${get('weekday')} ${get('day')} ${get('month')} ${get('year')}`
+  // Some browsers write September as "Sept"; keep every month at 3 letters, as in the design.
+  return `${get('weekday')} ${get('day')} ${get('month').slice(0, 3)} ${get('year')}`
 }
 
 // "2026-10-07T13:00:00Z" -> "16:00"

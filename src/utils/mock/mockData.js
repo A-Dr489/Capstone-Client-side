@@ -25,6 +25,50 @@ function fakeIdPhoto(fullName, side) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
 
+// A drawn stand-in for a photo of a room.
+function fakeRoomPhoto(label, color = '#c9d6ea') {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420">
+    <rect width="640" height="420" fill="${color}"/>
+    <rect y="300" width="640" height="120" fill="#a9b8cf"/>
+    <rect x="70" y="70" width="170" height="130" rx="6" fill="#eef3fa"/>
+    <rect x="360" y="230" width="210" height="90" rx="8" fill="#7f93b3"/>
+    <text x="24" y="400" font-family="sans-serif" font-size="22" fill="#1f3864">${label}</text>
+  </svg>`
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
+// One mock space with every field of the API's full space object (see PLAN.md, Phase 1.D).
+function space(id, ownerId, fields) {
+  return {
+    id,
+    ownerId,
+    status: 'draft',
+    title: '',
+    description: '',
+    categoryId: null,
+    capacity: null,
+    areaM2: null,
+    city: 'Sulaimani',
+    lat: null,
+    lng: null,
+    landmark: '',
+    addressText: '',
+    amenityIds: [],
+    extraFeatures: [],
+    hourlyPriceIqd: null,
+    securityDepositIqd: null,
+    paymentTiming: 'start',
+    houseRules: '',
+    photos: [],
+    rejectionReason: null,
+    ownershipDeclaredAt: null,
+    publishedAt: null,
+    createdAt: '2026-09-10T09:00:00Z',
+    updatedAt: '2026-09-10T09:00:00Z',
+    ...fields,
+  }
+}
+
 // The fields a mock ID submission keeps. The real table also stores who reviewed it.
 function idSubmission(id, userId, fullName, status, createdAt, extra = {}) {
   return {
@@ -160,6 +204,85 @@ function createMockDb() {
       idSubmission(4, 4, 'Rozhan Aziz', 'pending', hoursAgo(5)),
       idSubmission(5, 5, 'Hawre Omar', 'pending', hoursAgo(26)),
     ],
+
+    // The owner demo account's spaces, one per status shown in the dashboard design.
+    spaces: [
+      space(1, 2, {
+        status: 'published',
+        title: 'Quiet study room near Salim Street',
+        description: 'A bright, quiet room on the second floor with a large table for up to six people. Good for group study and small meetings.',
+        categoryId: 2,
+        capacity: 6,
+        areaM2: 24,
+        lat: 35.5613,
+        lng: 45.4373,
+        landmark: 'Opposite the main gate of the Family Mall',
+        addressText: 'Salim Street, Zagros building, 2nd floor',
+        amenityIds: [1, 3, 6, 7],
+        extraFeatures: ['Printer on request', 'Tea and water'],
+        hourlyPriceIqd: 15000,
+        securityDepositIqd: 25000,
+        houseRules: 'No smoking. No food at the study table. Please keep noise low.',
+        photos: [
+          { id: 1, url: fakeRoomPhoto('Study room – table'), position: 0 },
+          { id: 2, url: fakeRoomPhoto('Study room – window', '#d6e2d0'), position: 1 },
+        ],
+        ownershipDeclaredAt: '2026-09-12T09:00:00Z',
+        publishedAt: '2026-09-20T12:00:00Z',
+      }),
+      space(2, 2, {
+        status: 'visit_scheduled',
+        title: 'Podcast studio – Bakhtiary',
+        description: 'Sound-treated room with two microphones and a mixing desk.',
+        categoryId: 4,
+        capacity: 4,
+        areaM2: 16,
+        lat: 35.5555,
+        lng: 45.4211,
+        landmark: 'Behind Bakhtiary petrol station',
+        addressText: 'Bakhtiary, street 40, house 12',
+        amenityIds: [1, 4, 7],
+        hourlyPriceIqd: 25000,
+        photos: [{ id: 3, url: fakeRoomPhoto('Podcast studio', '#e5d6ea'), position: 0 }],
+        ownershipDeclaredAt: '2026-10-01T09:00:00Z',
+      }),
+      space(3, 2, {
+        status: 'awaiting_visit',
+        title: 'Training hall – Raparin',
+        description: 'A large hall with a projector and rows of chairs.',
+        categoryId: 6,
+        capacity: 30,
+        areaM2: 90,
+        lat: 35.5702,
+        lng: 45.4466,
+        landmark: 'Next to Raparin park',
+        hourlyPriceIqd: 40000,
+        amenityIds: [1, 2, 6, 7, 9],
+        photos: [{ id: 4, url: fakeRoomPhoto('Training hall', '#eadfcf'), position: 0 }],
+        ownershipDeclaredAt: '2026-10-02T09:00:00Z',
+      }),
+      space(4, 2, {
+        status: 'draft',
+        title: 'Rooftop party hall',
+        categoryId: 3,
+      }),
+      space(5, 2, {
+        status: 'rejected',
+        title: 'Meeting room – Azadi',
+        description: 'Meeting room with a big screen.',
+        categoryId: 1,
+        capacity: 10,
+        areaM2: 20,
+        lat: 35.5641,
+        lng: 45.4302,
+        landmark: 'Azadi street, above the pharmacy',
+        hourlyPriceIqd: 20000,
+        photos: [{ id: 5, url: fakeRoomPhoto('Meeting room', '#d0dfe0'), position: 0 }],
+        rejectionReason: 'The room is much smaller than the photos show.',
+        ownershipDeclaredAt: '2026-09-25T09:00:00Z',
+      }),
+    ],
+    nextPhotoId: 6,
 
     categories: [
       { id: 1, name: 'Meeting room', slug: 'meeting-room' },

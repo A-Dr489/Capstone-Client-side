@@ -1,0 +1,281 @@
+.space-form-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* Section links on the left (desktop), the form on the right */
+.space-form-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+}
+.space-form-nav {
+  position: sticky;
+  top: 24px;
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.space-form-nav a {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 600;
+}
+.space-form-nav a:hover {
+  background: #e1ebf9;
+  color: #1d4a87;
+  text-decoration: none;
+}
+.space-form {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.space-form .section {
+  scroll-margin-top: 16px; /* the section title stays visible after a section link is clicked */
+}
+
+/* Amenities: bordered checkbox tiles */
+.amenity-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.amenity-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d6dde9;
+  border-radius: var(--radius);
+  background: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+.amenity-option input,
+.payment-option input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--navy);
+}
+.amenity-option.checked {
+  border-color: var(--navy);
+  background: #f2f6fc;
+}
+
+/* Extra features: removable chips */
+.feature-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.feature-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 4px 0 14px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+}
+.feature-chip button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--navy);
+  cursor: pointer;
+}
+.feature-chip button:hover {
+  background: #dbe5f3;
+}
+
+/* Payment timing: two radio cards */
+.payment-choice {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.payment-choice legend {
+  padding: 0 0 10px;
+}
+.payment-options {
+  display: flex;
+  gap: 12px;
+}
+.payment-option {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #d6dde9;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.payment-option input {
+  margin-top: 2px;
+}
+.payment-option strong {
+  display: block;
+  font-size: 15px;
+}
+.payment-option.checked {
+  border: 2px solid var(--navy);
+  padding: 15px; /* keeps the size the same with the thicker border */
+  background: #f2f6fc;
+}
+
+/* Photos */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.photo-tile {
+  position: relative;
+  height: 150px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--placeholder);
+}
+.photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-cover {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.photo-actions {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.photo-actions button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.photo-actions button:hover:not(:disabled) {
+  background: #fff;
+}
+.photo-add {
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px dashed #b7c3d9;
+  border-radius: 12px;
+  background: #f8fafd;
+  color: var(--link);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.photo-add-error {
+  border-color: var(--error);
+}
+.photo-add:focus-within {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Submit section */
+.id-ok {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #e2f2e8;
+  color: #1b6139;
+  font-size: 15px;
+  font-weight: 600;
+}
+.declaration {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.declaration .checkbox {
+  font-size: 15px;
+}
+.space-form-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+  .space-form-nav {
+    display: none; /* the phone design scrolls through the numbered sections */
+  }
+  .amenity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .amenity-grid,
+  .payment-options {
+    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+  }
+  .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .photo-tile,
+  .photo-add {
+    height: 120px;
+  }
+  .space-form-buttons .btn {
+    width: 100%;
+  }
+}
