@@ -5,6 +5,7 @@
 // apiCall then finds no mock for that URL and calls the real API instead.
 
 import { db, rememberLogin } from './mockData'
+import { formatDate, formatTime } from '../format'
 
 const MOCK_DELAY_MS = import.meta.env.MODE === 'test' ? 0 : 300
 
@@ -446,6 +447,243 @@ const routes = [
     },
   },
 
+  // ---------- Phase 1.F: verification visits (owner side) ----------
+  {
+    method: 'get',
+    path: '/spaces/:id/visit',
+    handler: ({ params }) => {
+      const visit = activeVisit(ownSpace(params.id).id)
+      return { visit: visit ? visitView(visit) : null }
+    },
+  },
+  {
+    method: 'post',
+    path: '/spaces/:id/visit',
+    handler: ({ params, data }) => {
+      const found = ownSpace(params.id)
+      if (currentUser().identityStatus !== 'verified') fail(403, 'Your ID must be approved before you can book a visit.')
+      if (found.status !== 'awaiting_visit') fail(409, "This space doesn't need a visit right now.")
+      const startsAt = new Date(data.startsAt).toISOString()
+      if (startsAt <= new Date().toISOString()) fail(400, 'This time has passed. Choose another one.')
+      if (timeTaken(startsAt)) fail(409, 'Someone just booked this time. Choose another one.')
+      // The time must be one of the office-hour times in the next week; the type comes from there.
+      const slot = officeHourSlots().find((s) => s.startsAt === startsAt)
+      if (!slot) fail(400, 'This time is not offered. Choose another one.')
+      const visit = {
+        id: db.nextVisitId++,
+        spaceId: found.id,
+        startsAt: slot.startsAt,
+        endsAt: slot.endsAt,
+        mode: slot.mode,
+        meetingLink: null,
+        status: 'scheduled',
+        spaceExists: null,
+        matchesPhotos: null,
+        capacityRealistic: null,
+        notes: '',
+        completedAt: null,
+      }
+      db.visits.push(visit)
+      found.status = 'visit_scheduled'
+      return { visit: visitView(visit) }
+    },
+  },
+  {
+    method: 'delete',
+    path: '/spaces/:id/visit',
+    handler: ({ params }) => {
+      const found = ownSpace(params.id)
+      const visit = activeVisit(found.id)
+      if (!visit) fail(404, 'No visit is booked for this space.')
+      if (visit.startsAt <= new Date().toISOString()) {
+        fail(409, "The visit time has started, so it can't be cancelled.")
+      }
+      visit.status = 'cancelled' // the time is free again
+      found.status = 'awaiting_visit'
+      return { space: found }
+    },
+  },
+  {
+    method: 'get',
+    path: '/visit-slots/available',
+    handler: () => {
+      currentUser()
+      return { items: officeHourSlots().filter((s) => !timeTaken(s.startsAt)) }
+    },
+  },
+
+  // ---------- Phase 1.F: verification visits (admin side) ----------
+  {
+    method: 'get',
+    path: '/admin/spaces',
+    handler: () => {
+      currentAdmin()
+      const items = db.spaces
+        .filter((s) => ['awaiting_visit', 'visit_scheduled'].includes(s.status))
+        .sort((a, b) => a.ownershipDeclaredAt.localeCompare(b.ownershipDeclaredAt)) // waiting longest first
+        .map((s) => {
+          const visit = activeVisit(s.id)
+          const owner = db.users.find((u) => u.id === s.ownerId)
+          return {
+            id: s.id,
+            title: s.title,
+            status: s.status,
+            categoryName: categoryName(s),
+            capacity: s.capacity,
+            submittedAt: s.ownershipDeclaredAt,
+            owner: { id: owner.id, fullName: owner.fullName },
+            visit: visit ? { startsAt: visit.startsAt, mode: visit.mode } : null,
+          }
+        })
+      return { items, total: items.length }
+    },
+  },
+  {
+    method: 'get',
+    path: '/admin/spaces/:id',
+    handler: ({ params }) => {
+      currentAdmin()
+      return { space: adminSpaceView(findSpace(params.id)) }
+    },
+  },
+  {
+    method: 'post',
+    path: '/admin/spaces/:id/reject',
+    handler: ({ params, data }) => {
+      currentAdmin()
+      const found = findSpace(params.id)
+      if (!['awaiting_visit', 'visit_scheduled'].includes(found.status)) fail(409, 'This space is not waiting for a visit.')
+      if (!data.reason || !data.reason.trim()) fail(400, 'Please fix the highlighted fields.', { reason: 'Write a reason.' })
+      const visit = activeVisit(found.id)
+      if (visit) visit.status = 'cancelled' // frees the slot for another owner
+      found.status = 'rejected'
+      found.rejectionReason = data.reason.trim()
+      return { space: adminSpaceView(found) }
+    },
+  },
+  {
+    method: 'get',
+    path: '/admin/visit-hours',
+    handler: () => {
+      currentAdmin()
+      return { hours: db.visitHours }
+    },
+  },
+  {
+    method: 'put',
+    path: '/admin/visit-hours',
+    handler: ({ data }) => {
+      currentAdmin()
+      for (const range of data.hours) {
+        if (!['in_person', 'video'].includes(range.mode)) fail(400, 'Each range needs a visit type.')
+        if (minutesOf(range.startTime) % 30 || minutesOf(range.endTime) % 30) fail(400, 'Times must be on :00 or :30.')
+        if (minutesOf(range.endTime) <= minutesOf(range.startTime)) fail(400, 'Each range must end after it starts.')
+        const sameDay = data.hours.filter((r) => r !== range && r.dayOfWeek === range.dayOfWeek)
+        if (sameDay.some((r) => rangesOverlap(r, range))) fail(400, 'Two ranges on the same day overlap.')
+      }
+      // A booked visit that hasn't started must stay inside office hours of its own type.
+      const now = new Date().toISOString()
+      for (const visit of db.visits.filter((v) => v.status === 'scheduled' && v.startsAt > now)) {
+        const { dayOfWeek, minutes } = sulaimaniWeekTime(visit.startsAt)
+        const covered = data.hours.some(
+          (r) =>
+            r.dayOfWeek === dayOfWeek && r.mode === visit.mode &&
+            minutesOf(r.startTime) <= minutes && minutes + 30 <= minutesOf(r.endTime),
+        )
+        if (!covered) {
+          const title = db.spaces.find((s) => s.id === visit.spaceId).title
+          fail(
+            409,
+            `These hours remove a booked visit: ${title}, ${formatDate(visit.startsAt)} at ${formatTime(visit.startsAt)} ` +
+              `(${visit.mode === 'video' ? 'Video call' : 'In person'}). Keep that time until the visit has passed.`,
+          )
+        }
+      }
+      db.visitHours = data.hours.map(({ dayOfWeek, startTime, endTime, mode }) => ({ dayOfWeek, startTime, endTime, mode }))
+      return { hours: db.visitHours }
+    },
+  },
+  {
+    method: 'get',
+    path: '/admin/visits',
+    handler: () => {
+      currentAdmin()
+      // Every booked visit still waiting for a result, also past ones, soonest first.
+      const items = db.visits
+        .filter((v) => v.status === 'scheduled')
+        .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+        .map((v) => ({
+          id: v.id,
+          startsAt: v.startsAt,
+          endsAt: v.endsAt,
+          mode: v.mode,
+          spaceTitle: db.spaces.find((s) => s.id === v.spaceId).title,
+        }))
+      return { items }
+    },
+  },
+  {
+    method: 'get',
+    path: '/admin/visits/:id',
+    handler: ({ params }) => {
+      currentAdmin()
+      return { visit: adminVisitView(findVisit(params.id)) }
+    },
+  },
+  {
+    method: 'patch',
+    path: '/admin/visits/:id',
+    handler: ({ params, data }) => {
+      currentAdmin()
+      const visit = findVisit(params.id)
+      if (visit.mode !== 'video') fail(400, 'Only video calls have a meeting link.')
+      const link = (data.meetingLink || '').trim()
+      if (!/^https?:\/\/\S+$/.test(link)) {
+        fail(400, 'Please fix the highlighted fields.', { meetingLink: 'Enter a full link starting with https://' })
+      }
+      visit.meetingLink = link
+      return { visit: adminVisitView(visit) }
+    },
+  },
+  {
+    method: 'post',
+    path: '/admin/visits/:id/complete',
+    handler: ({ params, data }) => {
+      currentAdmin()
+      const visit = findVisit(params.id)
+      if (visit.status !== 'scheduled') fail(409, 'This visit already has a result.')
+      if (!['approved', 'rejected'].includes(data.result)) fail(400, 'Choose approve or reject.')
+      const allChecked = data.spaceExists === true && data.matchesPhotos === true && data.capacityRealistic === true
+      if (data.result === 'approved' && !allChecked) fail(400, 'Every checklist item must be ticked to approve.')
+      const notes = (data.notes || '').trim()
+      if (data.result === 'rejected' && !notes) {
+        fail(400, 'Please fix the highlighted fields.', { notes: 'Write what the owner should fix.' })
+      }
+
+      Object.assign(visit, {
+        status: data.result,
+        spaceExists: Boolean(data.spaceExists),
+        matchesPhotos: Boolean(data.matchesPhotos),
+        capacityRealistic: Boolean(data.capacityRealistic),
+        notes,
+        completedAt: new Date().toISOString(),
+      })
+      const found = db.spaces.find((s) => s.id === visit.spaceId)
+      if (data.result === 'approved') {
+        found.status = 'published'
+        found.rejectionReason = null
+        found.publishedAt = found.publishedAt || visit.completedAt
+        // PLAN.md decision 4: the first approved visit makes a user an owner (an admin stays admin).
+        const owner = db.users.find((u) => u.id === found.ownerId)
+        if (owner.role === 'user') owner.role = 'owner'
+      } else {
+        found.status = 'rejected'
+        found.rejectionReason = notes
+      }
+      return { visit: adminVisitView(visit) }
+    },
+  },
+
   {
     method: 'delete',
     path: '/spaces/:id',
@@ -493,15 +731,20 @@ function missingForSubmit(found, ownershipDeclared) {
   return missing
 }
 
-// One card on the host dashboard.
-function spaceCard(s) {
+function categoryName(s) {
   const category = db.categories.find((c) => c.id === s.categoryId)
+  return category ? category.name : null
+}
+
+// One card on the host dashboard. `visit` is set while a visit is booked.
+function spaceCard(s) {
   const cover = [...s.photos].sort((a, b) => a.position - b.position)[0]
+  const visit = activeVisit(s.id)
   return {
     id: s.id,
     title: s.title,
     status: s.status,
-    categoryName: category ? category.name : null,
+    categoryName: categoryName(s),
     capacity: s.capacity,
     city: s.city,
     hourlyPriceIqd: s.hourlyPriceIqd,
@@ -509,6 +752,106 @@ function spaceCard(s) {
     rejectionReason: s.rejectionReason,
     publishedAt: s.publishedAt,
     updatedAt: s.updatedAt,
+    visit: visit ? { startsAt: visit.startsAt, mode: visit.mode } : null,
+  }
+}
+
+// Any space that isn't deleted, for admin routes; 404 otherwise.
+function findSpace(id) {
+  const found = db.spaces.find((s) => s.id === Number(id) && s.status !== 'deleted')
+  if (!found) fail(404, 'Space not found.')
+  return found
+}
+
+// A space opened from the admin's "Spaces before visit" queue: the full space plus
+// names for its category and amenities, the owner, and the booked visit (if any).
+function adminSpaceView(s) {
+  const owner = db.users.find((u) => u.id === s.ownerId)
+  const visit = activeVisit(s.id)
+  return {
+    ...s,
+    categoryName: categoryName(s),
+    amenityNames: db.amenities.filter((a) => s.amenityIds.includes(a.id)).map((a) => a.name),
+    submittedAt: s.ownershipDeclaredAt,
+    owner: { id: owner.id, fullName: owner.fullName, phone: owner.phone, identityStatus: owner.identityStatus },
+    visit: visit ? visitView(visit) : null,
+  }
+}
+
+// ---------- Visit helpers ----------
+const BOOKING_WINDOW_DAYS = 7 // owners can book visits up to 1 week ahead
+
+// A moment -> its Sulaimani weekday (0 = Sunday) and minutes after midnight (UTC+3, no daylight saving).
+function sulaimaniWeekTime(isoString) {
+  const local = new Date(new Date(isoString).getTime() + 3 * 60 * 60 * 1000)
+  return { dayOfWeek: local.getUTCDay(), minutes: local.getUTCHours() * 60 + local.getUTCMinutes() }
+}
+
+// Every 30-minute visit time the office hours give from now until 1 week ahead, soonest first:
+// [{ startsAt, endsAt, mode }]. Taken times are still included.
+function officeHourSlots() {
+  const now = Date.now()
+  const end = now + BOOKING_WINDOW_DAYS * 24 * 60 * 60 * 1000
+  const slots = []
+  for (let day = 0; day <= BOOKING_WINDOW_DAYS; day++) {
+    // Sulaimani midnight of that day, as a UTC time
+    const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baghdad' }).format(new Date(now + day * 86400000))
+    const midnight = new Date(`${date}T00:00:00+03:00`).getTime()
+    const weekday = new Date(midnight + 12 * 60 * 60 * 1000).getUTCDay()
+    for (const range of db.visitHours.filter((r) => r.dayOfWeek === weekday)) {
+      for (let m = minutesOf(range.startTime); m + 30 <= minutesOf(range.endTime); m += 30) {
+        const start = midnight + m * 60000
+        if (start > now && start < end) {
+          slots.push({
+            startsAt: new Date(start).toISOString(),
+            endsAt: new Date(start + 30 * 60000).toISOString(),
+            mode: range.mode,
+          })
+        }
+      }
+    }
+  }
+  return slots.sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+}
+
+// A time is taken while a visit that isn't cancelled starts then.
+function timeTaken(startsAt) {
+  return db.visits.some((v) => v.startsAt === startsAt && v.status !== 'cancelled')
+}
+
+// The visit a space has booked and not yet had (at most one).
+function activeVisit(spaceId) {
+  return db.visits.find((v) => v.spaceId === spaceId && v.status === 'scheduled') || null
+}
+
+function findVisit(id) {
+  const visit = db.visits.find((v) => v.id === Number(id))
+  if (!visit) fail(404, 'Visit not found.')
+  return visit
+}
+
+// What the owner sees about their visit.
+function visitView(visit) {
+  const { id, spaceId, startsAt, endsAt, mode, meetingLink, status, spaceExists, matchesPhotos, capacityRealistic, notes, completedAt } = visit
+  return { id, spaceId, startsAt, endsAt, mode, meetingLink, status, spaceExists, matchesPhotos, capacityRealistic, notes, completedAt }
+}
+
+// A visit opened by the admin: the visit, plus enough about the space and owner to do it.
+function adminVisitView(visit) {
+  const s = db.spaces.find((sp) => sp.id === visit.spaceId)
+  const owner = db.users.find((u) => u.id === s.ownerId)
+  return {
+    ...visitView(visit),
+    space: {
+      id: s.id,
+      title: s.title,
+      categoryName: categoryName(s),
+      capacity: s.capacity,
+      addressText: s.addressText,
+      landmark: s.landmark,
+      photos: [...s.photos].sort((a, b) => a.position - b.position),
+    },
+    owner: { id: owner.id, fullName: owner.fullName, phone: owner.phone },
   }
 }
 

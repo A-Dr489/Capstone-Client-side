@@ -234,6 +234,152 @@ describe('mock availability routes', () => {
   })
 })
 
+describe('mock visit routes', () => {
+  beforeEach(() => resetMockDb())
+
+  const logInAs = (email) => call('post', '/auth/login', { email, password: 'password1' })
+  const available = async () => (await call('get', '/visit-slots/available')).items
+  const oneWeek = 7 * 24 * 60 * 60 * 1000
+
+  it('offers the office-hour times of the next week, 30 minutes each, with their type', async () => {
+    await logInAs('owner@roombnb.test')
+    const items = await available()
+    const now = Date.now()
+    expect(items.length).toBeGreaterThan(20)
+    for (const slot of items) {
+      expect(new Date(slot.startsAt).getTime()).toBeGreaterThan(now)
+      expect(new Date(slot.startsAt).getTime()).toBeLessThan(now + oneWeek)
+      expect(new Date(slot.endsAt) - new Date(slot.startsAt)).toBe(30 * 60 * 1000)
+    }
+    expect(new Set(items.map((s) => s.mode))).toEqual(new Set(['in_person', 'video']))
+    expect(items.map((s) => s.startsAt)).not.toContain(db.visits[0].startsAt) // the podcast studio's time
+  })
+
+  it('books a free time (its type comes from the office hours), hides it, and cancels it again', async () => {
+    await logInAs('owner@roombnb.test')
+    const before = await available()
+    const chosen = before.find((s) => s.mode === 'in_person')
+
+    const { visit } = await call('post', '/spaces/3/visit', { startsAt: chosen.startsAt })
+    expect(visit).toMatchObject({ mode: 'in_person', status: 'scheduled', startsAt: chosen.startsAt, endsAt: chosen.endsAt })
+    expect(db.spaces[2].status).toBe('visit_scheduled')
+    expect(await available()).toHaveLength(before.length - 1)
+    expect((await call('get', '/spaces/mine')).items[2].visit).toEqual({ startsAt: chosen.startsAt, mode: 'in_person' })
+
+    expect((await call('delete', '/spaces/3/visit')).space.status).toBe('awaiting_visit')
+    expect(await available()).toHaveLength(before.length)
+    expect((await call('get', '/spaces/3/visit')).visit).toBeNull()
+  })
+
+  it('refuses a taken time (409), a space that needs no visit (409) and a time outside office hours (400)', async () => {
+    await logInAs('owner@roombnb.test')
+    const taken = db.visits[0].startsAt
+    await expect(call('post', '/spaces/3/visit', { startsAt: taken })).rejects.toMatchObject({ status: 409 })
+    const free = (await available())[0].startsAt
+    await expect(call('post', '/spaces/1/visit', { startsAt: free })).rejects.toMatchObject({ status: 409 })
+    const threeAtNight = new Date(new Date(free).getTime() + 2 * 24 * 60 * 60 * 1000)
+    threeAtNight.setUTCHours(0, 0, 0, 0) // 03:00 in Sulaimani: never office hours
+    await expect(call('post', '/spaces/3/visit', { startsAt: threeAtNight.toISOString() })).rejects.toMatchObject({ status: 400 })
+  })
+
+  it("won't cancel a visit whose time has started", async () => {
+    await logInAs('owner@roombnb.test')
+    db.visits[0].startsAt = '2020-01-01T10:00:00.000Z'
+    await expect(call('delete', '/spaces/2/visit')).rejects.toMatchObject({ status: 409 })
+  })
+
+  it('lets the admin replace the office hours, refusing bad times and overlaps', async () => {
+    await logInAs('admin@roombnb.test')
+    const keepVideo = db.visitHours.filter((r) => r.mode === 'video') // keeps the booked video visit covered
+    const hours = [...keepVideo, { dayOfWeek: 1, startTime: '09:30', endTime: '11:00', mode: 'in_person' }]
+    expect((await call('put', '/admin/visit-hours', { hours })).hours).toHaveLength(hours.length)
+    expect((await call('get', '/admin/visit-hours')).hours).toHaveLength(hours.length)
+
+    const put = (range) => call('put', '/admin/visit-hours', { hours: [...keepVideo, range] })
+    await expect(put({ dayOfWeek: 1, startTime: '09:15', endTime: '11:00', mode: 'video' })).rejects.toMatchObject({ status: 400 })
+    await expect(put({ dayOfWeek: 1, startTime: '16:00', endTime: '15:00', mode: 'video' })).rejects.toMatchObject({ status: 400 })
+    await expect(put({ dayOfWeek: 1, startTime: '16:00', endTime: '18:00', mode: 'in_person' })).rejects.toMatchObject({
+      status: 400, // overlaps Monday's 15:00–17:00 video hours
+    })
+  })
+
+  it("refuses office hours that remove a booked visit, naming it, but past visits don't count", async () => {
+    await logInAs('admin@roombnb.test')
+    const inPersonOnly = db.visitHours.filter((r) => r.mode === 'in_person')
+    await expect(call('put', '/admin/visit-hours', { hours: inPersonOnly })).rejects.toMatchObject({
+      status: 409,
+      message: expect.stringContaining('Podcast studio – Bakhtiary'),
+    })
+    // The same hours but as in person: the video visit would lose its type, so also refused
+    const asInPerson = db.visitHours.map((r) => ({ ...r, mode: 'in_person' }))
+    await expect(call('put', '/admin/visit-hours', { hours: asInPerson })).rejects.toMatchObject({ status: 409 })
+
+    db.visits[0].startsAt = '2020-01-01T13:00:00.000Z'
+    await expect(call('put', '/admin/visit-hours', { hours: inPersonOnly })).resolves.toBeTruthy()
+  })
+
+  it('lists every booked visit still waiting for a result for the admin, also past ones', async () => {
+    await logInAs('admin@roombnb.test')
+    db.visits[0].startsAt = '2020-01-01T13:00:00.000Z'
+    const { items } = await call('get', '/admin/visits')
+    expect(items).toEqual([expect.objectContaining({ id: 1, mode: 'video', spaceTitle: 'Podcast studio – Bakhtiary' })])
+  })
+
+  it('needs all 3 checks to approve, and notes to reject', async () => {
+    await logInAs('admin@roombnb.test')
+    const checks = { spaceExists: true, matchesPhotos: false, capacityRealistic: true }
+    await expect(call('post', '/admin/visits/1/complete', { ...checks, result: 'approved' })).rejects.toMatchObject({ status: 400 })
+    await expect(call('post', '/admin/visits/1/complete', { ...checks, result: 'rejected', notes: ' ' })).rejects.toMatchObject({
+      fields: { notes: expect.any(String) },
+    })
+
+    await call('post', '/admin/visits/1/complete', { ...checks, result: 'rejected', notes: 'Smaller than the photos.' })
+    expect(db.spaces[1]).toMatchObject({ status: 'rejected', rejectionReason: 'Smaller than the photos.' })
+    expect((await call('get', '/admin/visits')).items).toHaveLength(0)
+    await expect(call('post', '/admin/visits/1/complete', { ...checks, result: 'rejected', notes: 'x' })).rejects.toMatchObject({
+      status: 409,
+    })
+  })
+
+  it('runs the whole flow: a user books a visit, the admin approves, the space is live and the user is an owner', async () => {
+    db.users[0].identityStatus = 'verified'
+    db.spaces[3].ownerId = 1 // give Dara a submitted space
+    db.spaces[3].status = 'awaiting_visit'
+    db.spaces[3].ownershipDeclaredAt = '2026-10-03T09:00:00Z'
+    await logInAs('renter@roombnb.test')
+    const chosen = (await available()).find((s) => s.mode === 'video')
+    const { visit } = await call('post', '/spaces/4/visit', { startsAt: chosen.startsAt })
+
+    await logInAs('admin@roombnb.test')
+    expect((await call('get', '/admin/spaces')).items.map((s) => s.id)).toContain(4)
+    await call('patch', `/admin/visits/${visit.id}`, { meetingLink: 'https://meet.google.com/xyz' })
+    await call('post', `/admin/visits/${visit.id}/complete`, {
+      spaceExists: true, matchesPhotos: true, capacityRealistic: true, result: 'approved', notes: '',
+    })
+    expect(db.spaces[3].status).toBe('published')
+    expect(db.spaces[3].publishedAt).not.toBeNull()
+    expect(db.users[0].role).toBe('owner')
+    expect((await call('get', '/admin/spaces')).items.map((s) => s.id)).not.toContain(4)
+  })
+
+  it('rejects a space early and frees its booked time', async () => {
+    await logInAs('admin@roombnb.test')
+    await expect(call('post', '/admin/spaces/2/reject', { reason: '' })).rejects.toMatchObject({ status: 400 })
+    const { space } = await call('post', '/admin/spaces/2/reject', { reason: 'Bedroom, not a studio.' })
+    expect(space).toMatchObject({ status: 'rejected', rejectionReason: 'Bedroom, not a studio.', visit: null })
+
+    await logInAs('owner@roombnb.test')
+    expect((await available()).map((s) => s.startsAt)).toContain(db.visits[0].startsAt)
+  })
+
+  it('refuses a meeting link that is not a link', async () => {
+    await logInAs('admin@roombnb.test')
+    await expect(call('patch', '/admin/visits/1', { meetingLink: 'meet me there' })).rejects.toMatchObject({
+      fields: { meetingLink: expect.any(String) },
+    })
+  })
+})
+
 describe('fail', () => {
   it('throws an Error shaped like the ones apiCall throws', () => {
     expect(() => fail(403, 'Not allowed', { a: 'b' })).toThrow(

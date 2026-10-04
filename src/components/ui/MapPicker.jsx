@@ -11,7 +11,8 @@ const SULAIMANI = { lat: 35.5613, lng: 45.4373 }
 // Click the map to drop the pin, then drag it to fine-tune. "Use my current location" moves it to the phone's position.
 //   <MapPicker lat={form.lat} lng={form.lng} onChange={(lat, lng) => ...} error={errors.location} />
 // lat/lng are null until a pin has been placed.
-export default function MapPicker({ lat, lng, onChange, error }) {
+// With `readOnly` it only shows the pin (the admin's view of a listing): no clicking, dragging or button.
+export default function MapPicker({ lat, lng, onChange, error, readOnly }) {
   const mapRef = useRef(null)
   const [locating, setLocating] = useState(false)
   const [locationError, setLocationError] = useState('')
@@ -43,6 +44,21 @@ export default function MapPicker({ lat, lng, onChange, error }) {
       <div className="map-picker-missing" role="alert">
         The map can't load: <code>VITE_MAPBOX_TOKEN</code> is missing from <code>Client/.env</code>. Add it and
         restart <code>npm run dev</code>.
+      </div>
+    )
+  }
+
+  if (readOnly) {
+    return (
+      <div className="map-picker map-picker-small">
+        <Map
+          mapboxAccessToken={MAPBOX_TOKEN}
+          initialViewState={{ latitude: lat, longitude: lng, zoom: 15 }}
+          mapStyle="mapbox://styles/mapbox/streets-v12"
+        >
+          <NavigationControl position="bottom-right" showCompass={false} />
+          <Marker latitude={lat} longitude={lng} anchor="bottom" color="#1f3864" />
+        </Map>
       </div>
     )
   }

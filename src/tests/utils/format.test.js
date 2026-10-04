@@ -4,6 +4,7 @@ import {
   formatMonthYear,
   formatPhone,
   formatPrice,
+  formatShortDate,
   formatTime,
   formatTimeRange,
   sulaimaniDate,
@@ -23,6 +24,11 @@ describe('format helpers', () => {
     expect(formatDate('2026-10-07T22:30:00Z')).toBe('Thu 8 Oct 2026')
     // regression: some browsers write "Sept"; every month must be 3 letters
     expect(formatDate('2026-09-20T12:00:00Z')).toBe('Sun 20 Sep 2026')
+  })
+
+  it('formats short dates without the year', () => {
+    expect(formatShortDate('2026-10-07T13:00:00Z')).toBe('Wed 7 Oct')
+    expect(formatShortDate('2026-12-24T09:00:00Z')).toBe('Thu 24 Dec')
   })
 
   it('formats times as 24-hour Sulaimani time', () => {

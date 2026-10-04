@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import apiCall from '../../utils/apiCall'
 import { formatDate, formatTime, formatTimeRange, sulaimaniDate, toUtcIso } from '../../utils/format'
+import { DAY_NAMES, END_OPTIONS, START_OPTIONS, minutesOf, rangesOverlap, timeOf } from '../../utils/time'
 import Button from '../../components/ui/Button'
 import ErrorMessage from '../../components/ui/ErrorMessage'
 import Icon from '../../components/ui/Icon'
@@ -11,14 +12,8 @@ import Spinner from '../../components/ui/Spinner'
 import StatusBadge from '../../components/ui/StatusBadge'
 import './SpaceAvailabilityPage.css'
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-
-// "00:00", "00:30" … "24:00": times go in 30-minute steps and never cross midnight.
-// (Bookings last whole hours but may start on :00 or :30; see PLAN.md decision 1.)
-const TIMES = Array.from({ length: 49 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
-const START_OPTIONS = TIMES.slice(0, 48).map((t) => ({ value: t, label: t }))
-const END_OPTIONS = TIMES.slice(1).map((t) => ({ value: t, label: t }))
-
+// Times go in 30-minute steps (utils/time.js). Bookings last whole hours but may start on
+// :00 or :30; see PLAN.md decision 1.
 const MIN_HOUR_OPTIONS = Array.from({ length: 12 }, (_, i) => hoursOption(i + 1))
 const MAX_HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => hoursOption(i + 1))
 const NOTICE_OPTIONS = [0, 1, 2, 3, 6, 12, 24, 48].map((h) => ({
@@ -33,20 +28,6 @@ const BUFFER_OPTIONS = [
 
 function hoursOption(h) {
   return { value: String(h), label: `${h} ${h === 1 ? 'hour' : 'hours'}` }
-}
-
-// "17:30" -> 1050 (minutes after midnight); "24:00" -> 1440
-function minutesOf(time) {
-  return Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
-}
-
-// 1170 -> "19:30"
-function timeOf(minutes) {
-  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
-}
-
-function rangesOverlap(a, b) {
-  return minutesOf(a.startTime) < minutesOf(b.endTime) && minutesOf(b.startTime) < minutesOf(a.endTime)
 }
 
 // The weekly hours as the API stores them: only open days, one entry per range.

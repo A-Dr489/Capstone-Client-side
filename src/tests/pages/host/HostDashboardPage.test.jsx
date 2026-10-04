@@ -69,6 +69,25 @@ describe('HostDashboardPage', () => {
     expect(rejected.getByRole('link', { name: 'Fix and resubmit' })).toBeInTheDocument()
   })
 
+  it('shows when a booked visit is', async () => {
+    const booked = card(2, 'visit_scheduled', { visit: { startsAt: '2030-01-08T13:00:00.000Z', mode: 'video' } })
+    fakeApi({ 'get /auth/me': { user: owner }, 'get /spaces/mine': { items: [booked], total: 1 } })
+    renderApp('/host')
+    expect(await screen.findByText('Visit Tue 8 Jan, 16:00 · Video call')).toBeInTheDocument()
+  })
+
+  it('asks for the user again, so a user whose first visit was approved becomes an owner in the navbar', async () => {
+    let calls = 0
+    fakeApi({
+      // The app's first check still says "user"; the dashboard's own check says "owner".
+      'get /auth/me': () => ({ user: calls++ === 0 ? { ...renter, identityStatus: 'verified' } : { ...owner, id: 1 } }),
+      'get /spaces/mine': { items: [card(1, 'published', { publishedAt: '2026-09-20T12:00:00Z' })], total: 1 },
+    })
+    renderApp('/host')
+    expect(await screen.findByRole('link', { name: 'Host dashboard' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'List your space' })).not.toBeInTheDocument()
+  })
+
   it('pauses a live space and can turn it back on', async () => {
     fakeApi({
       'get /auth/me': { user: owner },

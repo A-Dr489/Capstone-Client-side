@@ -339,6 +339,33 @@ function createMockDb() {
     ],
     nextExceptionId: 3,
 
+    // The admin's weekly office hours for verification visits (FR-04), Sulaimani time.
+    // Each range has one visit type and is cut into 30-minute visits. dayOfWeek: 0 = Sunday.
+    visitHours: [
+      ...[0, 1, 2, 3, 4].map((day) => ({ dayOfWeek: day, startTime: '10:00', endTime: '12:00', mode: 'in_person' })),
+      ...[0, 1, 2, 3, 4, 5, 6].map((day) => ({ dayOfWeek: day, startTime: '15:00', endTime: '17:00', mode: 'video' })),
+    ],
+
+    // Booked visits. status: scheduled | approved | rejected | cancelled.
+    // A time is taken while a visit that isn't cancelled starts then.
+    visits: [
+      {
+        id: 1,
+        spaceId: 2, // the podcast studio, which is "visit_scheduled"
+        startsAt: addHours(sulaimaniMidnight(1), 16), // tomorrow 16:00, inside the daily video hours
+        endsAt: addHours(sulaimaniMidnight(1), 16.5),
+        mode: 'video',
+        meetingLink: 'https://meet.google.com/abc-defg-hij',
+        status: 'scheduled',
+        spaceExists: null,
+        matchesPhotos: null,
+        capacityRealistic: null,
+        notes: '',
+        completedAt: null,
+      },
+    ],
+    nextVisitId: 2,
+
     categories: [
       { id: 1, name: 'Meeting room', slug: 'meeting-room' },
       { id: 2, name: 'Study room', slug: 'study-room' },

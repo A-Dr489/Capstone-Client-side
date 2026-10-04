@@ -21,6 +21,11 @@ export function formatDate(isoString) {
   return `${get('weekday')} ${get('day')} ${get('month').slice(0, 3)} ${get('year')}`
 }
 
+// "2026-10-07T13:00:00Z" -> "Wed 7 Oct"  (formatDate without the year, for lists of upcoming days)
+export function formatShortDate(isoString) {
+  return formatDate(isoString).slice(0, -5)
+}
+
 // "2026-10-07T13:00:00Z" -> "16:00"
 export function formatTime(isoString) {
   return new Intl.DateTimeFormat('en-GB', {

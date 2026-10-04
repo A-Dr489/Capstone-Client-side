@@ -23,7 +23,6 @@ describe('App routes', () => {
     ['/host', 'Your spaces'],
     ['/host/verify-id', 'Verify your identity to list a space'],
     ['/host/spaces/new', 'List a new space'],
-    ['/host/spaces/7/visit', 'Book your verification visit'],
     ['/bookings', 'My bookings'],
     ['/messages', 'Messages'],
     ['/notifications', 'Notifications'],

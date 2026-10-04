@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
-import { formatDate, formatPrice } from '../../utils/format'
+import { formatDate, formatPrice, formatShortDate, formatTime } from '../../utils/format'
 import Button from '../../components/ui/Button'
 import ErrorMessage from '../../components/ui/ErrorMessage'
 import Icon from '../../components/ui/Icon'
@@ -37,7 +37,10 @@ function statusText(space) {
     case 'awaiting_visit':
       return 'Book a verification visit so we can publish it.'
     case 'visit_scheduled':
-      return 'Your verification visit is booked.'
+      if (!space.visit) return 'Your verification visit is booked.'
+      return `Visit ${formatShortDate(space.visit.startsAt)}, ${formatTime(space.visit.startsAt)} · ${
+        space.visit.mode === 'video' ? 'Video call' : 'In person'
+      }`
     case 'published':
       return `Live since ${formatDate(space.publishedAt)}. Renters can find and request it.`
     case 'paused':
@@ -51,7 +54,7 @@ function statusText(space) {
 
 // FR-05: the host's spaces as cards, each with its status and next actions, plus the ID prompt.
 export default function HostDashboardPage() {
-  const { user } = useContext(AuthContext)
+  const { user, setUser } = useContext(AuthContext)
   const [spaces, setSpaces] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -62,7 +65,14 @@ export default function HostDashboardPage() {
       .then((data) => setSpaces(data.items))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
-  }, [])
+
+    // The user's role or ID status may have changed since login (e.g. an admin approved their
+    // first visit, which makes them an owner), so ask again. Until notifications arrive in
+    // Sprint 3, this is how the navbar learns about it.
+    apiCall('get', '/auth/me')
+      .then((data) => setUser(data.user))
+      .catch(() => {}) // keep the user we have; a real logout shows up on the next request
+  }, [setUser])
 
   // Pause / unpause: the answer is the updated space, so only its status changes on the card.
   async function changePause(space, action) {

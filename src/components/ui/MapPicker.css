@@ -5,6 +5,9 @@
   border-radius: 12px;
   overflow: hidden;
 }
+.map-picker-small {
+  height: 220px;
+}
 .map-picker-error {
   border: 2px solid var(--error);
 }

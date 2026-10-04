@@ -133,7 +133,12 @@ describe('SpaceFormPage', () => {
   })
 
   it('saves, submits and moves on to booking the visit', async () => {
-    spaceApi(fullDraft, owner, { 'post /spaces/7/submit': { space: { ...fullDraft, status: 'awaiting_visit' } } })
+    spaceApi(fullDraft, owner, {
+      'post /spaces/7/submit': { space: { ...fullDraft, status: 'awaiting_visit' } },
+      // what the visit page loads next
+      'get /spaces/7/visit': { visit: null },
+      'get /visit-slots/available': { items: [] },
+    })
     await openForm()
     expect(screen.getByText('Your ID is verified. You can submit this space.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('checkbox', { name: /I confirm that I own this space/ }))

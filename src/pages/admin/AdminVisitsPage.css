@@ -1,0 +1,202 @@
+/* Left: the booked visits. Right: the opened visit (.admin-split and .admin-detail are in AdminLayout.css).
+   Below: the weekly office hours. */
+.visits-list {
+  width: 400px;
+  flex-shrink: 0;
+  padding: 24px;
+  gap: 10px;
+}
+
+.visits-day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.visits-day-name {
+  padding-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.visits-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+.visits-row.active {
+  background: var(--tint);
+  box-shadow: inset 4px 0 0 var(--navy);
+}
+.visits-time {
+  width: 46px;
+  flex-shrink: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.visits-open {
+  flex-grow: 1;
+  min-height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--link);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.visits-open:hover {
+  text-decoration: underline;
+}
+
+/* The opened visit */
+.visits-detail-line {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.visits-photos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+.visits-photos img {
+  display: block;
+  width: 120px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--placeholder);
+}
+.visits-link-row {
+  display: flex;
+  gap: 8px;
+}
+
+.visits-checklist {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.visits-checklist legend {
+  padding: 0 0 10px;
+}
+.visits-checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.visits-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #d6dde9;
+  border-radius: var(--radius);
+  font-size: 15px;
+  cursor: pointer;
+}
+.visits-check.active {
+  border-color: var(--navy);
+  background: #f2f6fc;
+}
+.visits-check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--navy);
+}
+
+.visits-decision {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 18px;
+  border-top: 1px solid #edf0f5;
+}
+
+/* Office hours: one row per day, like the owner's availability page */
+.visits-hours-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.visits-hours-head .hint {
+  max-width: 720px;
+  margin-top: 4px;
+}
+.visits-hours-day {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid #edf0f5;
+}
+.visits-hours-name {
+  width: 120px;
+  flex-shrink: 0;
+  padding-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.visits-hours-ranges {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.visits-hours-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 36px;
+}
+.visits-hours-add {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 160px)) auto;
+  align-items: end;
+  gap: 10px;
+}
+.visits-hours-buttons {
+  display: flex;
+  gap: 4px;
+}
+.visits-hours-error {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1100px) {
+  .visits-list {
+    width: 100%;
+  }
+}
+@media (max-width: 700px) {
+  .visits-checks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .visits-link-row,
+  .visits-hours-head,
+  .visits-hours-day {
+    flex-direction: column;
+  }
+  .visits-hours-name {
+    width: auto;
+    padding-top: 0;
+  }
+  .visits-hours-add {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .visits-hours-buttons {
+    grid-column: 1 / -1;
+  }
+}
