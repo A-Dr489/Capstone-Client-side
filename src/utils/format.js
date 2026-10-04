@@ -43,6 +43,21 @@ export function formatMonthYear(isoString) {
   )
 }
 
+// A Sulaimani date and hour -> the UTC ISO string the API expects.
+//   toUtcIso('2026-10-20', '09:00') -> "2026-10-20T06:00:00.000Z"
+//   toUtcIso('2026-10-20', '24:00') -> midnight at the end of that day
+export function toUtcIso(date, time) {
+  if (time === '24:00') {
+    return new Date(new Date(`${date}T00:00:00+03:00`).getTime() + 24 * 60 * 60 * 1000).toISOString()
+  }
+  return new Date(`${date}T${time}:00+03:00`).toISOString()
+}
+
+// The Sulaimani calendar date of a moment, as "YYYY-MM-DD" (now, if no time is given).
+export function sulaimaniDate(isoString) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(isoString ? new Date(isoString) : new Date())
+}
+
 // "+9647701234567" -> "+964 770 123 4567"
 export function formatPhone(phone) {
   const match = /^\+964(\d{3})(\d{3})(\d{4})$/.exec(phone || '')

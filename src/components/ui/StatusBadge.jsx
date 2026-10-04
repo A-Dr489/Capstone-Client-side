@@ -17,6 +17,9 @@ const looks = {
   // identity_verifications.status (admin queue)
   approved: ['green', 'Approved'],
   resubmitted: ['blue', 'Resubmitted'],
+  // availability_exceptions.kind
+  blocked: ['red', 'Blocked'],
+  extra: ['blue', 'Extra hours'],
   // visit slots
   free: ['grey', 'Free'],
   booked: ['blue', 'Booked'],

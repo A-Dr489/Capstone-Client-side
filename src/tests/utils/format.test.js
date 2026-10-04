@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatMonthYear, formatPhone, formatPrice, formatTime, formatTimeRange } from '../../utils/format'
+import {
+  formatDate,
+  formatMonthYear,
+  formatPhone,
+  formatPrice,
+  formatTime,
+  formatTimeRange,
+  sulaimaniDate,
+  toUtcIso,
+} from '../../utils/format'
 
 describe('format helpers', () => {
   it('formats IQD prices with thousands separators', () => {
@@ -29,6 +38,17 @@ describe('format helpers', () => {
     expect(formatMonthYear('2026-09-14T09:00:00Z')).toBe('September 2026')
     // 22:00 UTC on 30 Sep is already 1 Oct in Sulaimani
     expect(formatMonthYear('2026-09-30T22:00:00Z')).toBe('October 2026')
+  })
+
+  it('turns a Sulaimani date and hour into UTC, including 24:00', () => {
+    expect(toUtcIso('2026-10-20', '09:00')).toBe('2026-10-20T06:00:00.000Z')
+    expect(toUtcIso('2026-10-20', '00:00')).toBe('2026-10-19T21:00:00.000Z')
+    expect(toUtcIso('2026-10-20', '24:00')).toBe('2026-10-20T21:00:00.000Z')
+  })
+
+  it('gives the Sulaimani calendar date of a UTC time', () => {
+    expect(sulaimaniDate('2026-10-19T21:00:00Z')).toBe('2026-10-20') // already the 20th in Iraq
+    expect(sulaimaniDate('2026-10-20T20:59:00Z')).toBe('2026-10-20')
   })
 
   it('formats +964 phone numbers in groups and leaves others alone', () => {

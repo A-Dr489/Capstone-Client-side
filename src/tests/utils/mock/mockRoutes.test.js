@@ -181,6 +181,59 @@ describe('mock space routes', () => {
   })
 })
 
+describe('mock availability routes', () => {
+  beforeEach(() => resetMockDb())
+
+  beforeEach(() => call('post', '/auth/login', { email: 'owner@roombnb.test', password: 'password1' }))
+
+  it('replaces the weekly rules and refuses overlapping or backwards ranges', async () => {
+    const rules = [{ dayOfWeek: 1, startTime: '09:00', endTime: '12:00' }]
+    expect((await call('put', '/spaces/1/availability-rules', { rules })).rules).toEqual(rules)
+    expect((await call('get', '/spaces/1/availability-rules')).rules).toEqual(rules)
+
+    const overlapping = [...rules, { dayOfWeek: 1, startTime: '11:00', endTime: '13:00' }]
+    await expect(call('put', '/spaces/1/availability-rules', { rules: overlapping })).rejects.toMatchObject({ status: 400 })
+    const backwards = [{ dayOfWeek: 2, startTime: '13:00', endTime: '10:00' }]
+    await expect(call('put', '/spaces/1/availability-rules', { rules: backwards })).rejects.toMatchObject({ status: 400 })
+  })
+
+  it('accepts half hours, but not other minutes or ranges under an hour', async () => {
+    const put = (startTime, endTime) => call('put', '/spaces/1/availability-rules', { rules: [{ dayOfWeek: 1, startTime, endTime }] })
+    await expect(put('09:30', '12:30')).resolves.toBeTruthy()
+    await expect(put('09:15', '12:00')).rejects.toMatchObject({ status: 400 })
+    await expect(put('09:00', '09:30')).rejects.toMatchObject({ status: 400 })
+  })
+
+  it('refuses overlapping exceptions and extra hours inside the weekly hours', async () => {
+    // 2030-01-10 is a Thursday; the study room is open Thursdays 17:00–22:00
+    const blockedDay = { kind: 'blocked', startsAt: '2030-01-09T21:00:00.000Z', endsAt: '2030-01-10T21:00:00.000Z', note: '' }
+    await call('post', '/spaces/1/exceptions', blockedDay)
+    await expect(call('post', '/spaces/1/exceptions', blockedDay)).rejects.toMatchObject({ status: 409 })
+
+    // Thu 17 Jan 2030, 18:00–20:00 Sulaimani = 15:00–17:00 UTC: inside the normal hours
+    const inside = { kind: 'extra', startsAt: '2030-01-17T15:00:00.000Z', endsAt: '2030-01-17T17:00:00.000Z', note: '' }
+    await expect(call('post', '/spaces/1/exceptions', inside)).rejects.toMatchObject({ status: 400 })
+    // 09:00–12:00 on the same Thursday: outside, accepted
+    const outside = { kind: 'extra', startsAt: '2030-01-17T06:00:00.000Z', endsAt: '2030-01-17T09:00:00.000Z', note: '' }
+    await expect(call('post', '/spaces/1/exceptions', outside)).resolves.toBeTruthy()
+  })
+
+  it('adds and removes exceptions', async () => {
+    const { exception } = await call('post', '/spaces/1/exceptions', {
+      kind: 'blocked', startsAt: '2030-01-01T21:00:00.000Z', endsAt: '2030-01-02T21:00:00.000Z', note: '',
+    })
+    expect((await call('get', '/spaces/1/exceptions')).items.map((e) => e.id)).toContain(exception.id)
+    await call('delete', `/spaces/1/exceptions/${exception.id}`)
+    expect((await call('get', '/spaces/1/exceptions')).items.map((e) => e.id)).not.toContain(exception.id)
+  })
+
+  it('refuses a longest booking shorter than the shortest', async () => {
+    await expect(call('patch', '/spaces/1', { minHours: 5, maxHours: 3 })).rejects.toMatchObject({
+      fields: { maxHours: expect.any(String) },
+    })
+  })
+})
+
 describe('fail', () => {
   it('throws an Error shaped like the ones apiCall throws', () => {
     expect(() => fail(403, 'Not allowed', { a: 'b' })).toThrow(

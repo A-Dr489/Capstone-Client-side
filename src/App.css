@@ -244,6 +244,35 @@ textarea.input {
 .badge-grey  { background: #eaedf2; color: #434c63; }
 .badge-blue  { background: #e1ebf9; color: #1d4a87; }
 
+/* A removable chip: text + × button (extra features, opening hours) */
+.feature-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 4px 0 14px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+}
+.feature-chip button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--navy);
+  cursor: pointer;
+}
+.feature-chip button:hover {
+  background: #dbe5f3;
+}
+
 .info-box {
   display: flex;
   gap: 12px;

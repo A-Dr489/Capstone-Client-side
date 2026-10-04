@@ -74,38 +74,11 @@
   background: #f2f6fc;
 }
 
-/* Extra features: removable chips */
+/* Extra features (the chips themselves are .feature-chip in App.css) */
 .feature-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-.feature-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 36px;
-  padding: 0 4px 0 14px;
-  border-radius: 999px;
-  background: var(--tint);
-  color: var(--navy);
-  font-size: 14px;
-  font-weight: 600;
-}
-.feature-chip button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--navy);
-  cursor: pointer;
-}
-.feature-chip button:hover {
-  background: #dbe5f3;
 }
 
 /* Payment timing: two radio cards */

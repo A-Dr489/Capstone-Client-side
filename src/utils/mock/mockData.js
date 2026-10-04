@@ -25,6 +25,22 @@ function fakeIdPhoto(fullName, side) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
 
+// Midnight in Sulaimani (UTC+3), `days` from today, as an ISO string.
+function sulaimaniMidnight(days) {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baghdad' }).format(new Date())
+  return new Date(new Date(`${today}T00:00:00+03:00`).getTime() + days * 24 * 60 * 60 * 1000).toISOString()
+}
+
+// How many days from today to the first Friday at least `minDays` away.
+function daysUntilFriday(minDays) {
+  const weekday = new Date(sulaimaniMidnight(minDays)).getTime() + 12 * 60 * 60 * 1000 // midday, same date in UTC
+  return minDays + ((5 - new Date(weekday).getUTCDay() + 7) % 7)
+}
+
+function addHours(isoString, hours) {
+  return new Date(new Date(isoString).getTime() + hours * 60 * 60 * 1000).toISOString()
+}
+
 // A drawn stand-in for a photo of a room.
 function fakeRoomPhoto(label, color = '#c9d6ea') {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420">
@@ -59,6 +75,10 @@ function space(id, ownerId, fields) {
     securityDepositIqd: null,
     paymentTiming: 'start',
     houseRules: '',
+    minHours: 1,
+    maxHours: 12,
+    advanceNoticeHours: 2,
+    bufferMinutes: 0,
     photos: [],
     rejectionReason: null,
     ownershipDeclaredAt: null,
@@ -223,6 +243,10 @@ function createMockDb() {
         hourlyPriceIqd: 15000,
         securityDepositIqd: 25000,
         houseRules: 'No smoking. No food at the study table. Please keep noise low.',
+        minHours: 2,
+        maxHours: 6,
+        advanceNoticeHours: 3,
+        bufferMinutes: 30,
         photos: [
           { id: 1, url: fakeRoomPhoto('Study room – table'), position: 0 },
           { id: 2, url: fakeRoomPhoto('Study room – window', '#d6e2d0'), position: 1 },
@@ -283,6 +307,37 @@ function createMockDb() {
       }),
     ],
     nextPhotoId: 6,
+
+    // Weekly opening hours (FR-08). dayOfWeek: 0 = Sunday … 6 = Saturday. Times are Sulaimani time.
+    // The study room (space 1) matches the design: Sun–Thu 17–22, Fri closed, Sat 10–14 and 17–22.
+    availabilityRules: [
+      ...[0, 1, 2, 3, 4].map((day) => ({ spaceId: 1, dayOfWeek: day, startTime: '17:00', endTime: '22:00' })),
+      { spaceId: 1, dayOfWeek: 6, startTime: '10:00', endTime: '14:00' },
+      { spaceId: 1, dayOfWeek: 6, startTime: '17:00', endTime: '22:00' },
+      ...[0, 1, 2, 3, 4, 5, 6].map((day) => ({ spaceId: 2, dayOfWeek: day, startTime: '10:00', endTime: '20:00' })),
+    ],
+
+    // Blocked periods and extra hours, a week or two ahead so they always look upcoming.
+    availabilityExceptions: [
+      {
+        id: 1,
+        spaceId: 1,
+        kind: 'blocked',
+        startsAt: sulaimaniMidnight(8),
+        endsAt: sulaimaniMidnight(9),
+        note: 'Family event',
+      },
+      {
+        id: 2,
+        spaceId: 1,
+        kind: 'extra',
+        // On a Friday, the study room's closed day, so the extra hours don't overlap its weekly hours.
+        startsAt: addHours(sulaimaniMidnight(daysUntilFriday(8)), 9),
+        endsAt: addHours(sulaimaniMidnight(daysUntilFriday(8)), 13),
+        note: 'Exam week',
+      },
+    ],
+    nextExceptionId: 3,
 
     categories: [
       { id: 1, name: 'Meeting room', slug: 'meeting-room' },

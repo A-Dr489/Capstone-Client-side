@@ -252,6 +252,10 @@ const routes = [
         securityDepositIqd: null,
         paymentTiming: 'start',
         houseRules: '',
+        minHours: 1,
+        maxHours: 12,
+        advanceNoticeHours: 2,
+        bufferMinutes: 0,
         photos: [],
         rejectionReason: null,
         ownershipDeclaredAt: null,
@@ -271,6 +275,9 @@ const routes = [
       const found = ownSpace(params.id)
       if (data.title !== undefined && !data.title.trim()) {
         fail(400, 'Please fix the highlighted fields.', { title: 'Give your space a title.' })
+      }
+      if ((data.minHours ?? found.minHours) > (data.maxHours ?? found.maxHours)) {
+        fail(400, 'Please fix the highlighted fields.', { maxHours: "The longest booking can't be shorter than the shortest." })
       }
       // PLAN.md decision 5: a live space needs a new visit if it moves or holds more people
       const moved = data.lat !== undefined && (data.lat !== found.lat || data.lng !== found.lng)
@@ -359,6 +366,86 @@ const routes = [
       return { space: found }
     },
   },
+  // ---------- Phase 1.E: availability ----------
+  {
+    method: 'get',
+    path: '/spaces/:id/availability-rules',
+    handler: ({ params }) => {
+      const found = ownSpace(params.id)
+      const rules = db.availabilityRules.filter((r) => r.spaceId === found.id)
+      return { rules: rules.map(({ dayOfWeek, startTime, endTime }) => ({ dayOfWeek, startTime, endTime })) }
+    },
+  },
+  {
+    method: 'put',
+    path: '/spaces/:id/availability-rules',
+    handler: ({ params, data }) => {
+      const found = ownSpace(params.id)
+      // Same checks as the backend: 30-minute steps, at least 1 hour long, no overlap on the same day.
+      for (const rule of data.rules) {
+        if (minutesOf(rule.startTime) % 30 || minutesOf(rule.endTime) % 30) fail(400, 'Times must be on :00 or :30.')
+        if (minutesOf(rule.endTime) - minutesOf(rule.startTime) < 60) fail(400, 'Each range must be at least 1 hour long.')
+        const sameDay = data.rules.filter((r) => r !== rule && r.dayOfWeek === rule.dayOfWeek)
+        if (sameDay.some((r) => rangesOverlap(r, rule))) {
+          fail(400, 'Two ranges on the same day overlap.')
+        }
+      }
+      db.availabilityRules = [
+        ...db.availabilityRules.filter((r) => r.spaceId !== found.id),
+        ...data.rules.map((r) => ({ spaceId: found.id, ...r })),
+      ]
+      return { rules: data.rules }
+    },
+  },
+  {
+    method: 'get',
+    path: '/spaces/:id/exceptions',
+    handler: ({ params }) => {
+      const found = ownSpace(params.id)
+      const items = db.availabilityExceptions
+        .filter((e) => e.spaceId === found.id)
+        .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+      return { items }
+    },
+  },
+  {
+    method: 'post',
+    path: '/spaces/:id/exceptions',
+    handler: ({ params, data }) => {
+      const found = ownSpace(params.id)
+      if (!['blocked', 'extra'].includes(data.kind)) fail(400, 'Choose Blocked or Extra hours.')
+      if (data.endsAt <= data.startsAt) fail(400, 'The end must be after the start.')
+      const mine = db.availabilityExceptions.filter((e) => e.spaceId === found.id)
+      if (mine.some((e) => e.startsAt < data.endsAt && data.startsAt < e.endsAt)) {
+        fail(409, 'This overlaps a blocked period or extra hours you already added.')
+      }
+      if (data.kind === 'extra') {
+        // Extra hours must be outside the normal weekly hours of that day (Sulaimani time = UTC+3).
+        const start = new Date(new Date(data.startsAt).getTime() + 3 * 60 * 60 * 1000)
+        const startMinutes = start.getUTCHours() * 60 + start.getUTCMinutes()
+        const extra = { startMinutes, endMinutes: startMinutes + (new Date(data.endsAt) - new Date(data.startsAt)) / 60000 }
+        const normal = db.availabilityRules.filter((r) => r.spaceId === found.id && r.dayOfWeek === start.getUTCDay())
+        if (normal.some((r) => minutesOf(r.startTime) < extra.endMinutes && extra.startMinutes < minutesOf(r.endTime))) {
+          fail(400, 'Extra hours must be outside the normal opening hours of that day.')
+        }
+      }
+      const exception = { id: db.nextExceptionId++, spaceId: found.id, ...data }
+      db.availabilityExceptions.push(exception)
+      return { exception }
+    },
+  },
+  {
+    method: 'delete',
+    path: '/spaces/:id/exceptions/:exceptionId',
+    handler: ({ params }) => {
+      const found = ownSpace(params.id)
+      db.availabilityExceptions = db.availabilityExceptions.filter(
+        (e) => !(e.spaceId === found.id && e.id === Number(params.exceptionId)),
+      )
+      return { ok: true }
+    },
+  },
+
   {
     method: 'delete',
     path: '/spaces/:id',
@@ -373,7 +460,17 @@ const routes = [
 const EDITABLE_SPACE_FIELDS = [
   'title', 'description', 'categoryId', 'capacity', 'areaM2', 'city', 'lat', 'lng', 'landmark', 'addressText',
   'amenityIds', 'extraFeatures', 'hourlyPriceIqd', 'securityDepositIqd', 'paymentTiming', 'houseRules',
+  'minHours', 'maxHours', 'advanceNoticeHours', 'bufferMinutes',
 ]
+
+// "17:30" -> 1050 minutes after midnight, "24:00" -> 1440
+function minutesOf(time) {
+  return Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
+}
+
+function rangesOverlap(a, b) {
+  return minutesOf(a.startTime) < minutesOf(b.endTime) && minutesOf(b.startTime) < minutesOf(a.endTime)
+}
 
 // The logged-in user's own space (or any space for an admin); 404 otherwise, like the backend.
 function ownSpace(id) {
