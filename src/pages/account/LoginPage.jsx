@@ -6,7 +6,6 @@ import Button from '../../components/ui/Button'
 import ErrorMessage from '../../components/ui/ErrorMessage'
 import Icon from '../../components/ui/Icon'
 import Input from '../../components/ui/Input'
-import DemoAccounts from '../../utils/mock/DemoAccounts' // MOCK: delete this line when the mocks are removed
 import './LoginPage.css'
 
 // Where each kind of user lands after logging in.
@@ -42,7 +41,7 @@ export default function LoginPage() {
       setUser(data.user)
       navigate(landingPageFor(data.user))
     } catch (err) {
-      setError(err.message) // e.g. "Wrong email or password." or the 429 "too many attempts" message
+      setError(err.message) // e.g. "Incorrect email or password" or the 429 "too many attempts" message
       setSubmitting(false)
     }
   }
@@ -71,8 +70,6 @@ export default function LoginPage() {
             <h1>Log in</h1>
             <p className="hint" style={{ fontSize: 15 }}>Welcome back. Enter your email and password.</p>
           </div>
-
-          <DemoAccounts onPick={(demoEmail, demoPassword) => { setEmail(demoEmail); setPassword(demoPassword) }} /> {/* MOCK: delete this line */}
 
           <ErrorMessage message={error} />
 

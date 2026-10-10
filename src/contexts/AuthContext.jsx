@@ -20,6 +20,12 @@ export function AuthProvider({ children }) {
       .then((data) => setUser(data.user))
       .catch(() => setUser(null)) // 401 = not logged in
       .finally(() => setLoading(false))
+
+    // apiCall sends this event when any request answers 401: the session expired or was ended
+    // elsewhere (e.g. a password reset). Forget the user, so the app shows the login page.
+    const forgetUser = () => setUser(null)
+    window.addEventListener('roombnb:session-ended', forgetUser)
+    return () => window.removeEventListener('roombnb:session-ended', forgetUser)
   }, [])
 
   async function logout() {

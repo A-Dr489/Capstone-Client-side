@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
+import assetUrl from '../../utils/assetUrl'
 import { formatDate, formatTime } from '../../utils/format'
 import { imageFileError } from '../../utils/validation'
 import Button from '../../components/ui/Button'
@@ -27,26 +28,30 @@ const sections = [
   ['submit', '6. Submit'],
 ]
 
+const MAX_EXTRA_FEATURES = 20 // the backend's limits
+const MAX_EXTRA_FEATURE_LENGTH = 80
+
 // The API's space -> the form's values. Inputs hold strings; empty means "not set".
+// The API sends null for anything not filled in yet (a new draft has only a title).
 function toForm(space) {
   const text = (value) => (value === null || value === undefined ? '' : String(value))
   return {
-    title: space.title,
-    description: space.description,
+    title: text(space.title),
+    description: text(space.description),
     categoryId: text(space.categoryId),
     capacity: text(space.capacity),
     areaM2: text(space.areaM2),
-    city: space.city,
+    city: space.city || CITIES[0], // the select always shows a city, so save the one it shows
     lat: space.lat,
     lng: space.lng,
-    landmark: space.landmark,
-    addressText: space.addressText,
-    amenityIds: space.amenityIds,
-    extraFeatures: space.extraFeatures,
+    landmark: text(space.landmark),
+    addressText: text(space.addressText),
+    amenityIds: space.amenityIds || [],
+    extraFeatures: space.extraFeatures || [],
     hourlyPriceIqd: text(space.hourlyPriceIqd),
     securityDepositIqd: text(space.securityDepositIqd),
-    paymentTiming: space.paymentTiming,
-    houseRules: space.houseRules,
+    paymentTiming: space.paymentTiming || 'start',
+    houseRules: text(space.houseRules),
   }
 }
 
@@ -65,17 +70,17 @@ function toPayload(form) {
   }
 }
 
-// Number fields must be whole numbers above 0 when filled in.
-function wholeNumberError(value, message) {
+// Number fields must be whole numbers of at least `min` when filled in.
+function wholeNumberError(value, message, min = 1) {
   if (value === '') return ''
-  return Number.isInteger(Number(value)) && Number(value) > 0 ? '' : message
+  return Number.isInteger(Number(value)) && Number(value) >= min ? '' : message
 }
 
 // FR-05, FR-06, FR-07: edit a listing. One page with sections (not a wizard) to keep it simple.
 // "Save draft" saves everything; "Submit for verification" saves, checks, then submits.
 export default function SpaceFormPage() {
   const { id } = useParams()
-  const { user } = useContext(AuthContext)
+  const { user, setUser } = useContext(AuthContext)
   const navigate = useNavigate()
 
   const [space, setSpace] = useState(null)
@@ -108,7 +113,12 @@ export default function SpaceFormPage() {
         setAmenities(amenityData.items)
       })
       .catch((err) => setLoadError(err.message))
-  }, [id])
+
+    // The ID may have been approved since this tab loaded the user; Submit depends on it.
+    apiCall('get', '/auth/me')
+      .then((data) => setUser(data.user))
+      .catch(() => {})
+  }, [id, setUser])
 
   if (loadError) {
     return (
@@ -139,7 +149,13 @@ export default function SpaceFormPage() {
 
   function addExtraFeature() {
     const feature = extraInput.trim()
-    if (feature && !form.extraFeatures.includes(feature)) setField('extraFeatures', [...form.extraFeatures, feature])
+    if (!feature) return
+    if (form.extraFeatures.length >= MAX_EXTRA_FEATURES) {
+      setErrors({ ...errors, extraFeatures: `You can add at most ${MAX_EXTRA_FEATURES} extra features.` })
+      return
+    }
+    if (!form.extraFeatures.includes(feature)) setField('extraFeatures', [...form.extraFeatures, feature])
+    setErrors({ ...errors, extraFeatures: '' })
     setExtraInput('')
   }
 
@@ -151,10 +167,10 @@ export default function SpaceFormPage() {
       ['capacity', 'Enter a whole number of people.'],
       ['areaM2', 'Enter the area as a whole number.'],
       ['hourlyPriceIqd', 'Enter the price as a whole number of IQD.'],
-      ['securityDepositIqd', 'Enter the deposit as a whole number of IQD.'],
+      ['securityDepositIqd', 'Enter the deposit as a whole number of IQD.', 0], // 0 = no deposit
     ]
-    for (const [field, message] of checks) {
-      if (wholeNumberError(form[field], message)) found[field] = message
+    for (const [field, message, min] of checks) {
+      if (wholeNumberError(form[field], message, min)) found[field] = message
     }
     return found
   }
@@ -245,7 +261,7 @@ export default function SpaceFormPage() {
       const data = await apiCall('post', `/spaces/${id}/photos`, formData)
       setPhotos(data.photos)
     } catch (err) {
-      setPhotoError(err.message)
+      setPhotoError(err.fields.photos || err.message)
     }
     setPhotoBusy(false)
   }
@@ -256,8 +272,9 @@ export default function SpaceFormPage() {
     try {
       const data = await apiCall('delete', `/spaces/${id}/photos/${photo.id}`)
       setPhotos(data.photos)
+      setPhotoError('')
     } catch (err) {
-      setPhotoError(err.message)
+      setPhotoError(err.fields.photos || err.message) // e.g. the last photo of a submitted space
     }
     setPhotoBusy(false)
   }
@@ -342,7 +359,7 @@ export default function SpaceFormPage() {
               lat={form.lat}
               lng={form.lng}
               onChange={(lat, lng) => setForm({ ...form, lat, lng })}
-              error={errors.location}
+              error={errors.location || errors.lat || errors.lng}
             />
             <div className="grid-2">
               <Select
@@ -351,6 +368,7 @@ export default function SpaceFormPage() {
                 options={CITIES.map((city) => ({ value: city, label: city }))}
                 value={form.city}
                 onChange={handleChange}
+                error={errors.city}
               />
               <Input
                 label="Written address"
@@ -407,6 +425,7 @@ export default function SpaceFormPage() {
                   id="extraFeature"
                   className="input"
                   placeholder="e.g. Standing desks"
+                  maxLength={MAX_EXTRA_FEATURE_LENGTH}
                   value={extraInput}
                   onChange={(e) => setExtraInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -418,6 +437,9 @@ export default function SpaceFormPage() {
                 />
                 <Button variant="secondary" onClick={addExtraFeature}>Add</Button>
               </div>
+              {(errors.extraFeatures || errors.amenityIds) && (
+                <span className="field-error">{errors.extraFeatures || errors.amenityIds}</span>
+              )}
             </div>
           </section>
 
@@ -442,7 +464,7 @@ export default function SpaceFormPage() {
                 label="Security deposit (IQD, optional)"
                 name="securityDepositIqd"
                 type="number"
-                min="1"
+                min="0"
                 step="1"
                 value={form.securityDepositIqd}
                 onChange={handleChange}
@@ -473,7 +495,7 @@ export default function SpaceFormPage() {
                 ))}
               </div>
             </fieldset>
-            <TextArea label="House rules" name="houseRules" value={form.houseRules} onChange={handleChange} />
+            <TextArea label="House rules" name="houseRules" value={form.houseRules} onChange={handleChange} error={errors.houseRules} />
           </section>
 
           {/* 5. Photos */}
@@ -488,7 +510,7 @@ export default function SpaceFormPage() {
             <div className="photo-grid">
               {photos.map((photo, index) => (
                 <div key={photo.id} className="photo-tile">
-                  <img src={photo.url} alt={`Photo ${index + 1}`} />
+                  <img src={assetUrl(photo.url)} alt={`Photo ${index + 1}`} />
                   {index === 0 && <span className="photo-cover">Cover</span>}
                   <div className="photo-actions">
                     {index > 0 && (

@@ -103,7 +103,7 @@ describe('AdminIdentityPage', () => {
     await screen.findByRole('heading', { name: 'Lana Jalal' })
     await userEvent.click(screen.getByRole('tab', { name: 'Approved' }))
 
-    expect(apiCall).toHaveBeenCalledWith('get', '/admin/identity', null, { status: 'approved' })
+    expect(apiCall).toHaveBeenCalledWith('get', '/admin/identity', null, { status: 'approved', limit: 100 })
     expect(await screen.findByRole('heading', { name: 'Rozhan Aziz' })).toBeInTheDocument()
     expect(screen.getByText('Approved', { selector: 'strong' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()

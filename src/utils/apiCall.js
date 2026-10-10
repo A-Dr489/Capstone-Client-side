@@ -1,5 +1,4 @@
 import axios from 'axios'
-import { findMockHandler } from './mock/mockRoutes' // MOCK: delete this line when the mocks are removed
 
 // One Axios instance for the whole app.
 // - withCredentials: the browser sends the httpOnly login cookie with every request.
@@ -13,30 +12,32 @@ const api = axios.create({
 // Every request in the app goes through this function.
 //   apiCall('get', '/spaces/mine')
 //   apiCall('post', '/auth/login', { email, password })
-//   apiCall('get', '/search', null, { lat, lng })   <- 4th argument = query string
+//   apiCall('get', '/admin/identity', null, { status: 'pending' })   <- 4th argument = query string
 // For file uploads, pass a FormData object as `data`.
 // Returns the response body. On failure it throws an Error with a readable
 // `message`, plus `status` (HTTP code) and `fields` (per-field validation errors).
 export default async function apiCall(method, url, data, params) {
-  // MOCK: start. Delete this block when the mocks are removed.
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
-    const mockHandler = findMockHandler(method, url)
-    if (mockHandler) return mockHandler(data, params)
-  }
-  // MOCK: end
-
   try {
     const response = await api.request({ method, url, data, params })
     return response.data
   } catch (err) {
-    throw toReadableError(err)
+    const error = toReadableError(err)
+    // 401 anywhere except the login/session calls themselves means the session ended
+    // (expired, or revoked on another device). AuthContext listens and logs the user out here too.
+    if (error.status === 401 && !url.startsWith('/auth/')) window.dispatchEvent(new Event(SESSION_ENDED))
+    throw error
   }
 }
+
+// The name of the window event sent when the backend says the session is over.
+// (AuthContext listens for it by this same name.)
+export const SESSION_ENDED = 'roombnb:session-ended'
 
 function toReadableError(err) {
   let message = 'Something went wrong. Please try again.'
   if (!err.response) message = 'Cannot reach the server. Check your internet connection.'
   else if (err.response.data && err.response.data.error) message = err.response.data.error
+  else if (err.response.status === 413) message = 'This file is too large to upload.'
 
   const error = new Error(message)
   error.status = err.response ? err.response.status : 0

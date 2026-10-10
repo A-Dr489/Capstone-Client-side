@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
 import { passwordError } from '../../utils/validation'
 import Button from '../../components/ui/Button'
@@ -8,6 +9,7 @@ import Input from '../../components/ui/Input'
 
 // FR-01: choose a new password. Opened from the email link: /reset-password?token=...
 export default function ResetPasswordPage() {
+  const { setUser } = useContext(AuthContext)
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
   const [password, setPassword] = useState('')
@@ -29,6 +31,7 @@ export default function ResetPasswordPage() {
     setSubmitting(true)
     try {
       await apiCall('post', '/auth/reset-password', { token, password })
+      setUser(null) // the backend ends every session of this account, including this browser's
       setDone(true)
     } catch (err) {
       setError(err.message)

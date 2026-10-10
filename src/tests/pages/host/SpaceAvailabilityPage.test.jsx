@@ -202,14 +202,17 @@ describe('SpaceAvailabilityPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add' }))
     expect(screen.getByText('The end must be after the start.')).toBeInTheDocument()
 
+    await userEvent.selectOptions(screen.getByLabelText('To'), '10:30')
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
+    expect(screen.getByText('Extra hours must last at least 1 hour.')).toBeInTheDocument()
+
     await userEvent.selectOptions(screen.getByLabelText('To'), '14:00')
     await userEvent.click(screen.getByRole('button', { name: 'Add' }))
     expect(apiCall).toHaveBeenCalledWith('post', '/spaces/1/exceptions', {
       kind: 'extra',
       startsAt: '2030-03-15T07:00:00.000Z',
       endsAt: '2030-03-15T11:00:00.000Z',
-      note: '',
-    })
+    }) // an empty note is left out
   })
 
   it('refuses a period that overlaps one already added (no double-blocked days)', async () => {

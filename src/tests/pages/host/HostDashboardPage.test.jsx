@@ -30,7 +30,7 @@ function cardFor(title) {
 
 describe('HostDashboardPage', () => {
   it.each([
-    ['unverified', 'Verify my ID'],
+    ['none', 'Verify my ID'],
     ['pending', 'View status'],
     ['rejected', 'See why and upload again'],
   ])('links a user whose ID is %s to the ID page', async (identityStatus, linkText) => {

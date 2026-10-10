@@ -118,4 +118,18 @@ describe('BookVisitPage', () => {
     expect(await screen.findByText('Submit this space first. Then you can book its visit here.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Choose a time' })).not.toBeInTheDocument()
   })
+
+  it('shows the exact reason when the chosen time is no longer offered', async () => {
+    visitApi({
+      more: {
+        'post /spaces/3/visit': () => {
+          throw backendError(400, 'Please correct the highlighted fields', { startsAt: 'Choose one of the offered visit times' })
+        },
+      },
+    })
+    renderApp('/host/spaces/3/visit')
+    await userEvent.click(await screen.findByRole('button', { name: 'Tue 8 Jan, 10:00, In person' }))
+    await userEvent.click(screen.getByRole('button', { name: /Confirm visit/ }))
+    expect(await screen.findByText('Choose one of the offered visit times')).toBeInTheDocument()
+  })
 })

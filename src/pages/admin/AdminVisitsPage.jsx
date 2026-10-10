@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import apiCall from '../../utils/apiCall'
+import assetUrl from '../../utils/assetUrl'
 import { formatDate, formatPhone, formatShortDate, formatTime, sulaimaniDate } from '../../utils/format'
 import { DAY_NAMES, END_OPTIONS, START_OPTIONS, minutesOf, rangesOverlap } from '../../utils/time'
 import Button from '../../components/ui/Button'
@@ -262,8 +263,8 @@ export default function AdminVisitsPage() {
               {visit.space.photos.length > 0 && (
                 <div className="visits-photos" aria-label="The owner's photos">
                   {visit.space.photos.map((photo, index) => (
-                    <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer">
-                      <img src={photo.url} alt={`Photo ${index + 1} of ${visit.space.title}`} />
+                    <a key={photo.id} href={assetUrl(photo.url)} target="_blank" rel="noreferrer">
+                      <img src={assetUrl(photo.url)} alt={`Photo ${index + 1} of ${visit.space.title}`} />
                     </a>
                   ))}
                 </div>

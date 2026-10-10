@@ -241,4 +241,45 @@ describe('SpaceFormPage', () => {
     renderApp('/host/spaces/7/edit')
     expect(await screen.findByRole('alert')).toHaveTextContent('Space not found.')
   })
+
+  it('opens and saves a brand-new draft, where the backend sends null for everything not filled in', async () => {
+    const newDraft = { ...emptyDraft, description: null, city: null, landmark: null, addressText: null, houseRules: null }
+    spaceApi(newDraft)
+    await openForm()
+    expect(screen.getByLabelText('Nearby landmark')).toHaveValue('')
+    expect(screen.getByLabelText('City')).toHaveValue('Sulaimani')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save draft' }))
+    const [[, , body]] = callsTo('patch', '/spaces/7')
+    expect(body).toMatchObject({ city: 'Sulaimani', landmark: '', description: '', houseRules: '' }) // what is shown is what is saved
+    expect(await screen.findByText('Saved.')).toBeInTheDocument()
+  })
+
+  it('accepts a deposit of 0, and shows backend errors for fields the page did not check itself', async () => {
+    spaceApi(fullDraft, owner, {
+      'patch /spaces/7': () => {
+        throw backendError(400, 'Please correct the highlighted fields', {
+          houseRules: 'Use at most 3000 characters',
+          lat: 'Latitude and longitude must be set together',
+        })
+      },
+    })
+    await openForm()
+    await userEvent.type(screen.getByLabelText(/Security deposit/), '0')
+    await userEvent.click(screen.getByRole('button', { name: 'Save draft' }))
+
+    expect(callsTo('patch', '/spaces/7')[0][2].securityDepositIqd).toBe(0)
+    expect(await screen.findByText('Use at most 3000 characters')).toBeInTheDocument()
+    expect(screen.getByText('Latitude and longitude must be set together')).toBeInTheDocument() // on the map
+  })
+
+  it('stops at 20 extra features', async () => {
+    const twenty = Array.from({ length: 20 }, (_, i) => `Feature ${i + 1}`)
+    spaceApi({ ...fullDraft, extraFeatures: twenty })
+    await openForm()
+    await userEvent.type(screen.getByLabelText('Extra features'), 'One more')
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }))
+    expect(screen.getByText('You can add at most 20 extra features.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Remove One more' })).not.toBeInTheDocument()
+  })
 })

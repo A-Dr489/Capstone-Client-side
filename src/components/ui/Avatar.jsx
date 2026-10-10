@@ -1,3 +1,5 @@
+import assetUrl from '../../utils/assetUrl'
+
 // The user's profile photo, or their initials in a circle when there is no photo.
 //   <Avatar user={user} size={36} />
 export default function Avatar({ user, size = 36 }) {
@@ -10,7 +12,7 @@ export default function Avatar({ user, size = 36 }) {
   }
 
   if (user.profilePhotoUrl) {
-    return <img src={user.profilePhotoUrl} alt="" style={style} />
+    return <img src={assetUrl(user.profilePhotoUrl)} alt="" style={style} />
   }
 
   return (

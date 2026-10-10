@@ -234,6 +234,9 @@ export default function SpaceAvailabilityPage() {
     else if (startDate < sulaimaniDate()) found.startDate = "This date has passed."
     if (startDate && endDate < startDate) found.endDate = "The end date can't be before the start date."
     if (!allDay && minutesOf(endTime) <= minutesOf(startTime)) found.endTime = 'The end must be after the start.'
+    else if (kind === 'extra' && !allDay && minutesOf(endTime) - minutesOf(startTime) < 60) {
+      found.endTime = 'Extra hours must last at least 1 hour.'
+    }
     setExceptionErrors(found)
     setExceptionError('')
     if (Object.keys(found).length > 0) return
@@ -242,7 +245,7 @@ export default function SpaceAvailabilityPage() {
       kind,
       startsAt: allDay ? toUtcIso(startDate, '00:00') : toUtcIso(startDate, startTime),
       endsAt: allDay ? toUtcIso(endDate, '24:00') : toUtcIso(startDate, endTime),
-      note: note.trim(),
+      note: note.trim() || undefined, // left out when empty
     }
 
     // No two periods may overlap (this also stops the same day being blocked twice).
@@ -274,7 +277,8 @@ export default function SpaceAvailabilityPage() {
       setExceptions([...exceptions, data.exception].sort((a, b) => a.startsAt.localeCompare(b.startsAt)))
       setExceptionForm({ ...emptyExceptionForm, kind })
     } catch (err) {
-      setExceptionError(err.message)
+      // The backend puts the exact reason on the start or the end
+      setExceptionError(err.fields.startsAt || err.fields.endsAt || err.message)
     }
     setExceptionBusy(false)
   }

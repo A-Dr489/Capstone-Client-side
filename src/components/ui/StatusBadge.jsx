@@ -11,7 +11,7 @@ const looks = {
   rejected: ['red', 'Rejected'],
   removed: ['red', 'Removed'],
   // users.identity_status
-  unverified: ['grey', 'Not verified'],
+  none: ['grey', 'Not verified'],
   pending: ['amber', 'In review'],
   verified: ['green', 'Verified'],
   // identity_verifications.status (admin queue)

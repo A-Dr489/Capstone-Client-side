@@ -8,7 +8,7 @@ import './AccountBanner.css'
 // The yellow bar under the navbar that tells the user what to do next with their account.
 // Only one message shows at a time; the email comes first because it blocks the most.
 export default function AccountBanner() {
-  const { user } = useContext(AuthContext)
+  const { user, setUser } = useContext(AuthContext)
   const [resendState, setResendState] = useState('') // '' | 'sending' | 'sent' | 'failed'
 
   if (!user) return null
@@ -18,8 +18,12 @@ export default function AccountBanner() {
     try {
       await apiCall('post', '/auth/resend-verification')
       setResendState('sent')
-    } catch {
+    } catch (err) {
       setResendState('failed')
+      // 409 = the email is already confirmed (e.g. in another browser): refresh the user, so this banner goes away
+      if (err.status === 409) {
+        apiCall('get', '/auth/me').then((data) => setUser(data.user)).catch(() => {})
+      }
     }
   }
 

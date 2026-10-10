@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import apiCall from '../../utils/apiCall'
+import assetUrl from '../../utils/assetUrl'
 import { formatDate, formatPhone, formatPrice, formatShortDate, formatTime } from '../../utils/format'
 import Button from '../../components/ui/Button'
 import ErrorMessage from '../../components/ui/ErrorMessage'
@@ -35,7 +36,7 @@ export default function AdminSpacesPage() {
   const [doneMessage, setDoneMessage] = useState('')
 
   useEffect(() => {
-    apiCall('get', '/admin/spaces')
+    apiCall('get', '/admin/spaces', null, { limit: 100 })
       .then((data) => {
         setItems(data.items)
         setSelectedId(data.items.length > 0 ? data.items[0].id : null)
@@ -157,8 +158,8 @@ export default function AdminSpacesPage() {
                     {[...selected.photos]
                       .sort((a, b) => a.position - b.position)
                       .map((photo, index) => (
-                        <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer">
-                          <img src={photo.url} alt={`Photo ${index + 1} of ${selected.title}`} />
+                        <a key={photo.id} href={assetUrl(photo.url)} target="_blank" rel="noreferrer">
+                          <img src={assetUrl(photo.url)} alt={`Photo ${index + 1} of ${selected.title}`} />
                         </a>
                       ))}
                   </div>

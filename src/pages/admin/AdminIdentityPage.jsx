@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import apiCall from '../../utils/apiCall'
+import assetUrl from '../../utils/assetUrl'
 import { formatDate, formatPhone, formatTime } from '../../utils/format'
 import Avatar from '../../components/ui/Avatar'
 import Button from '../../components/ui/Button'
@@ -28,6 +29,7 @@ const quickReasons = [
 export default function AdminIdentityPage() {
   const [status, setStatus] = useState('pending')
   const [items, setItems] = useState([])
+  const [total, setTotal] = useState(0) // how many the tab has in all (the list shows up to 100)
   const [listLoading, setListLoading] = useState(true)
   const [listError, setListError] = useState('')
 
@@ -43,9 +45,10 @@ export default function AdminIdentityPage() {
 
   // Load the list whenever the tab changes, and open its first submission.
   useEffect(() => {
-    apiCall('get', '/admin/identity', null, { status })
+    apiCall('get', '/admin/identity', null, { status, limit: 100 })
       .then((data) => {
         setItems(data.items)
+        setTotal(data.total)
         setSelectedId(data.items.length > 0 ? data.items[0].id : null)
       })
       .catch((err) => setListError(err.message))
@@ -84,6 +87,7 @@ export default function AdminIdentityPage() {
   function finishDecision(message) {
     const remaining = items.filter((item) => item.id !== selectedId)
     setItems(remaining)
+    setTotal(total - 1)
     setDoneMessage(message)
     openSubmission(remaining.length > 0 ? remaining[0].id : null)
   }
@@ -133,7 +137,7 @@ export default function AdminIdentityPage() {
             onClick={() => changeTab(tab.status)}
           >
             {tab.label}
-            {tab.status === status && !listLoading && ` (${items.length})`}
+            {tab.status === status && !listLoading && ` (${total})`}
           </button>
         ))}
       </div>
@@ -200,8 +204,8 @@ export default function AdminIdentityPage() {
 
                 <div className="grid-2">
                   {[
-                    ['ID front', selected.idFrontUrl],
-                    ['ID back', selected.idBackUrl],
+                    ['ID front', assetUrl(selected.idFrontUrl)],
+                    ['ID back', assetUrl(selected.idBackUrl)],
                   ].map(([name, url]) => (
                     <div key={name} className="identity-photo">
                       <img src={url} alt={`${name} of ${selected.user.fullName}`} />

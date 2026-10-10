@@ -54,13 +54,18 @@ export default function IdentityVerificationPage() {
       setUser({ ...user, identityStatus: 'pending' }) // updates the banner and the profile
     } catch (err) {
       setError(err.message)
+      // The backend names the photo that is wrong (not an image, too big, missing)
+      setFileErrors({ front: err.fields.idFront, back: err.fields.idBack })
     }
     setSubmitting(false)
   }
 
   if (loading) return <Spinner />
 
-  const status = verification ? verification.status : 'none'
+  // The account's own status wins: an account can be verified without a submission on record
+  // (e.g. one set up by an admin), and must not be shown the upload form.
+  let status = verification ? verification.status : 'none'
+  if (user.identityStatus === 'verified') status = 'approved'
 
   return (
     <div className="page page-narrow">
@@ -81,7 +86,8 @@ export default function IdentityVerificationPage() {
             <Icon name="check" strokeWidth={2.5} /> Your ID is verified
           </p>
           <p className="hint" style={{ fontSize: 15 }}>
-            Approved on {formatDate(verification.reviewedAt)}. You can submit your spaces for their verification visit.
+            {verification && verification.reviewedAt && `Approved on ${formatDate(verification.reviewedAt)}. `}
+            You can submit your spaces for their verification visit.
           </p>
           <Link to="/host" className="btn btn-primary">Go to your spaces</Link>
         </div>

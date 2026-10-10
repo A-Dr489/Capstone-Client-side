@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import apiCall from '../../../utils/apiCall'
-import { fakeApi, renderApp, renter } from '../../testUtils'
+import { backendError, fakeApi, renderApp, renter } from '../../testUtils'
 
 vi.mock('../../../utils/apiCall', () => ({ default: vi.fn() }))
 
@@ -77,5 +77,31 @@ describe('IdentityVerificationPage', () => {
     renderApp('/host/verify-id')
     expect(await screen.findByText('Your ID is verified')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Submit for review' })).not.toBeInTheDocument()
+  })
+
+  it('shows "verified", not the upload form, to a verified account with no submission on record', async () => {
+    fakeApi({
+      'get /auth/me': { user: { ...renter, identityStatus: 'verified' } },
+      'get /verification/identity': { verification: null },
+    })
+    renderApp('/host/verify-id')
+    expect(await screen.findByText('Your ID is verified')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Submit for review' })).not.toBeInTheDocument()
+  })
+
+  it("shows the backend's complaint under the photo it is about", async () => {
+    const message = 'Only JPG, PNG or WebP images are allowed'
+    fakeApi({
+      'get /auth/me': { user: renter },
+      'get /verification/identity': { verification: null },
+      'post /verification/identity': () => {
+        throw backendError(400, message, { idBack: message })
+      },
+    })
+    renderApp('/host/verify-id')
+    await userEvent.upload(await screen.findByLabelText('1. ID card – front'), photo('front.jpg'))
+    await userEvent.upload(screen.getByLabelText('2. ID card – back'), photo('back.jpg'))
+    await userEvent.click(screen.getByRole('button', { name: 'Submit for review' }))
+    expect(await screen.findAllByText(message)).toHaveLength(2) // the banner, and under the back photo
   })
 })

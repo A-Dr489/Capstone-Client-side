@@ -10,7 +10,7 @@ import App from '../App'
 const baseUser = {
   phone: '+9647701234567',
   emailVerified: true,
-  identityStatus: 'unverified',
+  identityStatus: 'none',
   profilePhotoUrl: null,
   lateCancellations: 0,
   createdAt: '2026-09-14T09:00:00Z',

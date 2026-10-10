@@ -1,15 +1,30 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+// The backend the dev server talks to. For a backend on your own machine use 'http://127.0.0.1:5000'.
+const BACKEND = 'https://roombnb.178-105-39-181.sslip.io'
+
+// The live backend marks its login cookie "Secure" (https only). The dev site is http://localhost,
+// where some browsers (Safari) refuse such a cookie, so the flag is removed on the way through.
+function allowCookieOnHttp(proxy) {
+  proxy.on('proxyRes', (response) => {
+    const cookies = response.headers['set-cookie']
+    if (cookies) response.headers['set-cookie'] = cookies.map((cookie) => cookie.replace(/;\s*Secure/i, ''))
+  })
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Send API and socket requests to the backend, so both run on one origin
-    // and the httpOnly login cookie works without CORS problems.
+    // In development the browser only talks to this dev server, which passes these paths on to
+    // the backend. Everything is then one origin, so the httpOnly login cookie works without CORS.
+    //   /api      the API
+    //   /uploads  public images (profile and space photos)
     proxy: {
-      '/api': 'http://localhost:5000',
-      '/socket.io': { target: 'http://localhost:5000', ws: true },
+      '/api': { target: BACKEND, changeOrigin: true, configure: allowCookieOnHttp },
+      '/uploads': { target: BACKEND, changeOrigin: true },
+      '/socket.io': { target: BACKEND, changeOrigin: true, ws: true },
     },
   },
   test: {

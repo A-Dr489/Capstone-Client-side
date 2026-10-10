@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { admin, fakeApi, owner, renderApp, renter } from './testUtils'
+import { admin, backendError, fakeApi, owner, renderApp, renter } from './testUtils'
 
 vi.mock('../utils/apiCall', () => ({ default: vi.fn() }))
 
@@ -73,5 +73,28 @@ describe('App routes', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await userEvent.click(toggle)
     expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('sends the user to the login page when the backend says the session has ended', async () => {
+    fakeApi({ 'get /auth/me': { user: renter } })
+    renderApp('/profile')
+    await screen.findByRole('heading', { level: 1, name: 'Your profile' })
+    act(() => {
+      window.dispatchEvent(new Event('roombnb:session-ended')) // what apiCall sends on a 401
+    })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument()
+  })
+
+  it('hides the "confirm your email" banner when resending finds the email already confirmed', async () => {
+    let calls = 0
+    fakeApi({
+      'get /auth/me': () => ({ user: { ...renter, emailVerified: calls++ > 0 } }),
+      'post /auth/resend-verification': () => {
+        throw backendError(409, 'Your email is already confirmed')
+      },
+    })
+    renderApp('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Send a new link' }))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Send a new link' })).not.toBeInTheDocument())
   })
 })

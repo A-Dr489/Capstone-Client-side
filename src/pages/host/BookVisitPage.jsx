@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import apiCall from '../../utils/apiCall'
+import assetUrl from '../../utils/assetUrl'
 import { formatDate, formatShortDate, formatTime, formatTimeRange, sulaimaniDate } from '../../utils/format'
 import Button from '../../components/ui/Button'
 import ErrorMessage from '../../components/ui/ErrorMessage'
@@ -105,7 +106,7 @@ export default function BookVisitPage() {
       setVisit(data.visit)
       setSpace({ ...space, status: 'visit_scheduled' })
     } catch (err) {
-      setError(err.message)
+      setError(err.fields.startsAt || err.message) // e.g. the time stopped being offered while the page was open
       if (err.status === 409 || err.status === 404 || err.status === 400) await reloadSlots()
     }
     setBusy(false)
@@ -257,7 +258,7 @@ export default function BookVisitPage() {
         <aside className="visit-aside">
           <section className="card visit-space">
             <div className="visit-space-photo">
-              {cover ? <img src={cover.url} alt="" /> : <Icon name="image" size={34} />}
+              {cover ? <img src={assetUrl(cover.url)} alt="" /> : <Icon name="image" size={34} />}
             </div>
             <div className="visit-space-body">
               <StatusBadge status={space.status} />

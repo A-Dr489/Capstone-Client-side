@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
+import assetUrl from '../../utils/assetUrl'
 import { formatDate, formatPrice, formatShortDate, formatTime } from '../../utils/format'
 import Button from '../../components/ui/Button'
 import ErrorMessage from '../../components/ui/ErrorMessage'
@@ -12,7 +13,7 @@ import './HostDashboardPage.css'
 
 // The ID prompt for each owner-ID status. Nothing is shown once the ID is verified.
 const idPrompts = {
-  unverified: {
+  none: {
     icon: 'shield',
     text: 'Verify your identity to submit a space. You can start a draft now; an admin checks your ID before your first space is submitted.',
     link: 'Verify my ID',
@@ -61,7 +62,7 @@ export default function HostDashboardPage() {
   const [busyId, setBusyId] = useState(null) // the card whose button is working
 
   useEffect(() => {
-    apiCall('get', '/spaces/mine')
+    apiCall('get', '/spaces/mine', null, { limit: 100 })
       .then((data) => setSpaces(data.items))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
@@ -141,7 +142,7 @@ export default function HostDashboardPage() {
           return (
             <article key={space.id} className="card host-card">
               <div className="host-card-photo">
-                {space.coverPhotoUrl ? <img src={space.coverPhotoUrl} alt="" /> : <Icon name="image" size={36} />}
+                {space.coverPhotoUrl ? <img src={assetUrl(space.coverPhotoUrl)} alt="" /> : <Icon name="image" size={36} />}
                 <span className="host-card-badge"><StatusBadge status={space.status} /></span>
               </div>
               <div className="host-card-body">

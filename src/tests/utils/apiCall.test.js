@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import axios from 'axios'
 
 // Replace axios with a fake so no real request is sent.
@@ -6,7 +6,7 @@ import axios from 'axios'
 const { request } = vi.hoisted(() => ({ request: vi.fn() }))
 vi.mock('axios', () => ({ default: { create: vi.fn(() => ({ request })) } }))
 
-const { default: apiCall } = await import('../../utils/apiCall')
+const { default: apiCall, SESSION_ENDED } = await import('../../utils/apiCall')
 // apiCall.js calls axios.create once, when it is first imported. Save that call now,
 // because Vitest clears the call history of mocks between tests.
 const createOptions = axios.create.mock.calls[0][0]
@@ -14,10 +14,6 @@ const createOptions = axios.create.mock.calls[0][0]
 describe('apiCall', () => {
   beforeEach(() => {
     request.mockReset()
-    vi.stubEnv('VITE_USE_MOCKS', 'false')
-  })
-  afterEach(() => {
-    vi.unstubAllEnvs()
   })
 
   it('creates one axios instance that sends the cookie and the CSRF header', () => {
@@ -67,23 +63,25 @@ describe('apiCall', () => {
     })
   })
 
-  // MOCK: delete these two tests together with utils/mock/
-  it('answers from the mock routes when mocks are on and a mock exists', async () => {
-    vi.stubEnv('VITE_USE_MOCKS', 'true')
-
-    const result = await apiCall('get', '/categories')
-
-    expect(result.items.length).toBe(7)
-    expect(request).not.toHaveBeenCalled()
+  it('explains a file the server refuses as too large (413 without a JSON body)', async () => {
+    request.mockRejectedValue({ response: { status: 413, data: '<html>413</html>' } })
+    await expect(apiCall('post', '/users/me/photo', new FormData())).rejects.toMatchObject({
+      message: 'This file is too large to upload.',
+      status: 413,
+    })
   })
 
-  it('calls the real API when mocks are on but this endpoint has no mock', async () => {
-    vi.stubEnv('VITE_USE_MOCKS', 'true')
-    request.mockResolvedValue({ status: 200, data: { ok: true } })
+  it('announces that the session ended on a 401, except for the login and session calls', async () => {
+    const listener = vi.fn()
+    window.addEventListener(SESSION_ENDED, listener)
+    request.mockRejectedValue({ response: { status: 401, data: { error: 'Please log in to continue' } } })
 
-    const result = await apiCall('get', '/endpoint-without-a-mock')
+    await expect(apiCall('get', '/auth/me')).rejects.toMatchObject({ status: 401 }) // just "not logged in"
+    await expect(apiCall('post', '/auth/login', {})).rejects.toMatchObject({ status: 401 }) // wrong password
+    expect(listener).not.toHaveBeenCalled()
 
-    expect(result).toEqual({ ok: true })
-    expect(request).toHaveBeenCalledTimes(1)
+    await expect(apiCall('get', '/spaces/mine')).rejects.toMatchObject({ status: 401 })
+    expect(listener).toHaveBeenCalledTimes(1)
+    window.removeEventListener(SESSION_ENDED, listener)
   })
 })
