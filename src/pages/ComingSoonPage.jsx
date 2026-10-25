@@ -1,5 +1,6 @@
 // Placeholder for menu links whose pages come in a later sprint
-// (My bookings, Messages, Notifications: Sprint 3). Replace the route in App.jsx when the real page exists.
+// (My bookings, Messages, Notifications: Sprint 3; the admin dashboard: Sprint 4).
+// Replace the route in App.jsx when the real page exists.
 //   <ComingSoonPage title="My bookings" sprint={3} />
 export default function ComingSoonPage({ title, sprint }) {
   return (

@@ -7,23 +7,23 @@ import { backendError, fakeApi, owner, renderApp, renter } from '../../testUtils
 vi.mock('../../../utils/apiCall', () => ({ default: vi.fn() }))
 
 describe('ProfilePage', () => {
-  it('shows the user summary and verification status', async () => {
-    fakeApi({ 'get /auth/me': { user: { ...renter, identityStatus: 'pending' } } })
+  it('shows the user summary and the email status', async () => {
+    fakeApi({ 'get /auth/me': { user: renter } })
     renderApp('/profile')
     await screen.findByRole('heading', { level: 1, name: 'Your profile' })
 
     expect(screen.getByText('Member since September 2026')).toBeInTheDocument()
     expect(screen.getByText('Renter')).toBeInTheDocument()
     expect(screen.getByText('Email address confirmed')).toBeInTheDocument()
-    expect(screen.getByText('Owner ID: pending review')).toBeInTheDocument()
+    expect(screen.getByText('Done')).toHaveClass('badge-green')
     // the details form starts with the saved values
     expect(screen.getByLabelText('Full name')).toHaveValue('Dara Kamal')
     expect(screen.getByLabelText('Phone number')).toHaveValue('770 123 4567')
     expect(screen.getByLabelText('Email')).toHaveAttribute('readonly')
   })
 
-  it('hides the owner ID row from someone who never started listing', async () => {
-    fakeApi({ 'get /auth/me': { user: renter } })
+  it('never mentions an owner ID (ID checks were removed)', async () => {
+    fakeApi({ 'get /auth/me': { user: owner } })
     renderApp('/profile')
     await screen.findByRole('heading', { level: 1, name: 'Your profile' })
     expect(screen.queryByText(/Owner ID/)).not.toBeInTheDocument()

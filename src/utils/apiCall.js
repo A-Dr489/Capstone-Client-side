@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { findMockRoute } from './mock/mockRoutes' // MOCK: delete with src/utils/mock/
 
 // One Axios instance for the whole app.
 // - withCredentials: the browser sends the httpOnly login cookie with every request.
@@ -12,11 +13,20 @@ const api = axios.create({
 // Every request in the app goes through this function.
 //   apiCall('get', '/spaces/mine')
 //   apiCall('post', '/auth/login', { email, password })
-//   apiCall('get', '/admin/identity', null, { status: 'pending' })   <- 4th argument = query string
+//   apiCall('get', '/search', null, { lat: 35.56, lng: 45.43 })   <- 4th argument = query string
 // For file uploads, pass a FormData object as `data`.
 // Returns the response body. On failure it throws an Error with a readable
 // `message`, plus `status` (HTTP code) and `fields` (per-field validation errors).
 export default async function apiCall(method, url, data, params) {
+  // MOCK: start. With VITE_USE_MOCKS=true, the Sprint 2 endpoints the backend hasn't built yet are
+  // answered by src/utils/mock/ after a short delay (like the network). Everything else is real.
+  const mockRoute = import.meta.env.VITE_USE_MOCKS === 'true' && findMockRoute(method, url)
+  if (mockRoute) {
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    return mockRoute(params)
+  }
+  // MOCK: end
+
   try {
     const response = await api.request({ method, url, data, params })
     return response.data

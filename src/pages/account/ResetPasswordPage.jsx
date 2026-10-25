@@ -3,9 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
 import { passwordError } from '../../utils/validation'
-import Button from '../../components/ui/Button'
-import ErrorMessage from '../../components/ui/ErrorMessage'
-import Input from '../../components/ui/Input'
+import Button from '../../components/ui/form/Button'
+import ErrorMessage from '../../components/ui/display/ErrorMessage'
+import Input from '../../components/ui/form/Input'
 
 // FR-01: choose a new password. Opened from the email link: /reset-password?token=...
 export default function ResetPasswordPage() {

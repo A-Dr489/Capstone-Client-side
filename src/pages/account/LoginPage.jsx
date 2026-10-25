@@ -2,15 +2,15 @@ import { useContext, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
-import Button from '../../components/ui/Button'
-import ErrorMessage from '../../components/ui/ErrorMessage'
-import Icon from '../../components/ui/Icon'
-import Input from '../../components/ui/Input'
+import Button from '../../components/ui/form/Button'
+import ErrorMessage from '../../components/ui/display/ErrorMessage'
+import Icon from '../../components/ui/display/Icon'
+import Input from '../../components/ui/form/Input'
 import './LoginPage.css'
 
 // Where each kind of user lands after logging in.
 function landingPageFor(user) {
-  if (user.role === 'admin') return '/admin/identity'
+  if (user.role === 'admin') return '/admin'
   if (user.role === 'owner') return '/host'
   return '/profile'
 }
@@ -57,8 +57,8 @@ export default function LoginPage() {
           <p className="login-headline">Rooms by the hour, from people nearby.</p>
           <p className="login-subline">Study rooms, meeting rooms, studios and halls, booked for exactly the hours you need.</p>
           <ul className="login-points">
-            <li><Icon name="shield" size={22} color="#9cc0f0" /> Every space owner's identity is verified</li>
-            <li><Icon name="pin" size={22} color="#9cc0f0" /> Every space is visited before it goes live</li>
+            <li><Icon name="pin" size={22} color="#9cc0f0" /> See the exact entrance on the map before you book</li>
+            <li><Icon name="logo" size={22} color="#9cc0f0" /> List your own space in a few minutes</li>
             <li><Icon name="clock" size={22} color="#9cc0f0" /> Book by the hour, pay in cash on the day</li>
           </ul>
         </div>

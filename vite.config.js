@@ -6,10 +6,16 @@ const BACKEND = 'https://roombnb.178-105-39-181.sslip.io'
 
 // The live backend marks its login cookie "Secure" (https only). The dev site is http://localhost,
 // where some browsers (Safari) refuse such a cookie, so the flag is removed on the way through.
+// When the backend is set up for a frontend on another site it also sends "SameSite=None", which
+// browsers only accept together with "Secure", so that becomes "Lax" (fine here: one origin).
 function allowCookieOnHttp(proxy) {
   proxy.on('proxyRes', (response) => {
     const cookies = response.headers['set-cookie']
-    if (cookies) response.headers['set-cookie'] = cookies.map((cookie) => cookie.replace(/;\s*Secure/i, ''))
+    if (cookies) {
+      response.headers['set-cookie'] = cookies.map((cookie) =>
+        cookie.replace(/;\s*Secure/i, '').replace(/SameSite=None/i, 'SameSite=Lax'),
+      )
+    }
   })
 }
 

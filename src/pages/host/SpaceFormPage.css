@@ -197,18 +197,6 @@
   outline-offset: 2px;
 }
 
-/* Submit section */
-.id-ok {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: #e2f2e8;
-  color: #1b6139;
-  font-size: 15px;
-  font-weight: 600;
-}
 .declaration {
   padding: 16px;
   border-radius: 12px;

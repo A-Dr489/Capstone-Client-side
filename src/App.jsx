@@ -1,9 +1,11 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext'
 import MainLayout from './components/layout/MainLayout'
 import AdminLayout from './components/layout/AdminLayout'
 import ProtectedRoute from './components/layout/ProtectedRoute'
-import HomePage from './pages/HomePage'
+import SearchPage from './pages/spaces/SearchPage'
+import SpaceDetailsPage from './pages/spaces/SpaceDetailsPage'
+import PublicProfilePage from './pages/account/PublicProfilePage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import NotFoundPage from './pages/NotFoundPage'
 import LoginPage from './pages/account/LoginPage'
@@ -12,15 +14,10 @@ import VerifyEmailPage from './pages/account/VerifyEmailPage'
 import ForgotPasswordPage from './pages/account/ForgotPasswordPage'
 import ResetPasswordPage from './pages/account/ResetPasswordPage'
 import ProfilePage from './pages/account/ProfilePage'
-import IdentityVerificationPage from './pages/host/IdentityVerificationPage'
 import HostDashboardPage from './pages/host/HostDashboardPage'
 import NewSpacePage from './pages/host/NewSpacePage'
 import SpaceFormPage from './pages/host/SpaceFormPage'
 import SpaceAvailabilityPage from './pages/host/SpaceAvailabilityPage'
-import BookVisitPage from './pages/host/BookVisitPage'
-import AdminIdentityPage from './pages/admin/AdminIdentityPage'
-import AdminSpacesPage from './pages/admin/AdminSpacesPage'
-import AdminVisitsPage from './pages/admin/AdminVisitsPage'
 
 // Every page of the app and its URL.
 // ProtectedRoute decides who may open the routes inside it (see that file).
@@ -33,7 +30,9 @@ export default function App() {
 
         <Route element={<MainLayout />}>
           {/* Anyone */}
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<SearchPage />} />
+          <Route path="/spaces/:id" element={<SpaceDetailsPage />} />
+          <Route path="/users/:id" element={<PublicProfilePage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -50,11 +49,9 @@ export default function App() {
           {/* Logged in with a confirmed email: hosting (PLAN.md, Phase 1.B "who may call what") */}
           <Route element={<ProtectedRoute needEmail />}>
             <Route path="/host" element={<HostDashboardPage />} />
-            <Route path="/host/verify-id" element={<IdentityVerificationPage />} />
             <Route path="/host/spaces/new" element={<NewSpacePage />} />
             <Route path="/host/spaces/:id/edit" element={<SpaceFormPage />} />
             <Route path="/host/spaces/:id/availability" element={<SpaceAvailabilityPage />} />
-            <Route path="/host/spaces/:id/visit" element={<BookVisitPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />
@@ -63,10 +60,8 @@ export default function App() {
         {/* Admins only */}
         <Route element={<ProtectedRoute roles={['admin']} />}>
           <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<Navigate to="/admin/identity" replace />} />
-            <Route path="identity" element={<AdminIdentityPage />} />
-            <Route path="spaces" element={<AdminSpacesPage />} />
-            <Route path="visits" element={<AdminVisitsPage />} />
+            {/* The admin dashboard (users, listings, disputes, reports) is built in Sprint 4 */}
+            <Route index element={<ComingSoonPage title="Admin dashboard" sprint={4} />} />
           </Route>
         </Route>
       </Routes>

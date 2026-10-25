@@ -35,7 +35,7 @@ describe('LoginPage', () => {
   it.each([
     ['a renter', renter, 'Your profile'],
     ['an owner', owner, 'Your spaces'],
-    ['an admin', admin, 'Owner identity checks'],
+    ['an admin', admin, 'Admin dashboard'],
   ])('sends the email and password, then takes %s to their page', async (_, user, heading) => {
     fakeApi({ 'post /auth/login': { user } })
     renderApp('/login')

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import apiCall from '../../utils/apiCall'
-import Button from '../../components/ui/Button'
-import ErrorMessage from '../../components/ui/ErrorMessage'
-import Input from '../../components/ui/Input'
+import Button from '../../components/ui/form/Button'
+import ErrorMessage from '../../components/ui/display/ErrorMessage'
+import Input from '../../components/ui/form/Input'
 
 // FR-05, step 1 of a new listing: only the title. It creates the draft on the server, then opens
 // the full form, so photos can be uploaded to it straight away.

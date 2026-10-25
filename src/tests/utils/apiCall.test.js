@@ -84,4 +84,21 @@ describe('apiCall', () => {
     expect(listener).toHaveBeenCalledTimes(1)
     window.removeEventListener(SESSION_ENDED, listener)
   })
+
+  // MOCK: the next two tests go when src/utils/mock/ is deleted
+  it('answers a mocked Sprint 2 endpoint from the mock when VITE_USE_MOCKS=true, without a request', async () => {
+    vi.stubEnv('VITE_USE_MOCKS', 'true')
+    const result = await apiCall('get', '/spaces/mock-space-5')
+    expect(result.space.id).toBe('mock-space-5')
+    expect(request).not.toHaveBeenCalled()
+    vi.unstubAllEnvs()
+  })
+
+  it('sends everything else to the backend, also with VITE_USE_MOCKS=true', async () => {
+    vi.stubEnv('VITE_USE_MOCKS', 'true')
+    request.mockResolvedValue({ status: 200, data: { items: [] } })
+    await apiCall('get', '/spaces/mine')
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ url: '/spaces/mine' }))
+    vi.unstubAllEnvs()
+  })
 })

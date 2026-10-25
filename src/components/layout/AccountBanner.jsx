@@ -1,12 +1,11 @@
 import { useContext, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
-import Icon from '../ui/Icon'
+import Icon from '../ui/display/Icon'
 import './AccountBanner.css'
 
-// The yellow bar under the navbar that tells the user what to do next with their account.
-// Only one message shows at a time; the email comes first because it blocks the most.
+// The yellow bar under the navbar while the user's email isn't confirmed (it blocks booking,
+// messaging and listing). The owner-ID messages were removed with ID checks on 18 Oct 2026.
 export default function AccountBanner() {
   const { user, setUser } = useContext(AuthContext)
   const [resendState, setResendState] = useState('') // '' | 'sending' | 'sent' | 'failed'
@@ -41,26 +40,6 @@ export default function AccountBanner() {
             {resendState === 'sending' ? 'Sending…' : 'Send a new link'}
           </button>
         )}
-      </div>
-    )
-  }
-
-  if (user.identityStatus === 'pending') {
-    return (
-      <div className="account-banner" role="status">
-        <Icon name="clock" size={20} />
-        <span>Your owner ID is being reviewed. You can already book spaces; you can submit your listing once the ID is approved.</span>
-      </div>
-    )
-  }
-
-  if (user.identityStatus === 'rejected') {
-    return (
-      <div className="account-banner" role="status">
-        <Icon name="alert" size={20} />
-        <span>
-          Your owner ID was not approved. <Link to="/host/verify-id">See why and upload it again</Link>.
-        </span>
       </div>
     )
   }

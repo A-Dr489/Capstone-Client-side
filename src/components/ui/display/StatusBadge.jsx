@@ -1,0 +1,22 @@
+// A coloured pill for a status value from the API.
+//   <StatusBadge status="published" />  ->  green "Published"
+//   <StatusBadge status="waiting" label="Not confirmed" />  ->  amber, with your own text
+// Unknown statuses fall back to a grey pill with the raw value.
+const looks = {
+  // spaces.status
+  draft: ['grey', 'Draft'],
+  published: ['green', 'Published'],
+  paused: ['grey', 'Paused'],
+  removed: ['red', 'Removed'],
+  // availability_exceptions.kind
+  blocked: ['red', 'Blocked'],
+  extra: ['blue', 'Extra hours'],
+  // a check on the user's account (the profile page: email confirmed or not)
+  done: ['green', 'Done'],
+  waiting: ['amber', 'Waiting'],
+}
+
+export default function StatusBadge({ status, label }) {
+  const [color, text] = looks[status] || ['grey', status]
+  return <span className={`badge badge-${color}`}>{label || text}</span>
+}

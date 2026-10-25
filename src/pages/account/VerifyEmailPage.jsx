@@ -2,8 +2,8 @@ import { useContext, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
-import Button from '../../components/ui/Button'
-import ErrorMessage from '../../components/ui/ErrorMessage'
+import Button from '../../components/ui/form/Button'
+import ErrorMessage from '../../components/ui/display/ErrorMessage'
 
 // FR-01: confirm the email address. Opened from the email link: /verify-email?token=...
 // The user presses a button instead of the page confirming on load, because email

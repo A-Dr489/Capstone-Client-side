@@ -1,0 +1,168 @@
+/* Desktop: the page fills the screen under the navbar. The list scrolls on its own,
+   and the map is a floating panel with space around it. */
+.search-page {
+  height: calc(100dvh - 68px);
+  display: flex;
+  flex-direction: column;
+}
+
+/* The light page grey (not the navbar's white), so the white inputs stand out
+   and the filters don't blend into the navbar */
+.search-filters {
+  flex-shrink: 0;
+  padding: 16px 24px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.search-body {
+  flex-grow: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(380px, 540px) minmax(0, 1fr);
+  gap: 5px;
+}
+
+.search-list {
+  min-width: 0;
+  overflow-y: auto;
+  padding: 20px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.search-list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+.search-list-head .field {
+  width: 170px;
+}
+.search-count {
+  font-size: 18px;
+  font-weight: 800;
+}
+.search-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px; /* room for the selected card's ring */
+}
+/* The previous results stay visible, dimmed, while a new search loads */
+.search-cards-loading {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.search-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-map {
+  position: relative;
+  margin: 20px 24px 20px 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--placeholder);
+  box-shadow: 0 10px 30px rgba(22, 33, 58, 0.12), 0 0 0 4px #fff;
+}
+
+/* The tools over the top-left corner of the map */
+.search-map-tools {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 3; /* above the price tags */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none; /* the gaps let clicks through to the map */
+}
+.search-map-tools > * {
+  pointer-events: auto;
+  box-shadow: 0 4px 12px rgba(22, 33, 58, 0.16);
+}
+.search-city {
+  width: auto;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.search-map-error {
+  flex-basis: 100%;
+  max-width: max-content;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: #fbe3e3;
+  color: #7a1b1f;
+  font-size: 13px;
+  font-weight: 600;
+}
+.search-map-card {
+  display: none;
+}
+
+/* Only on phones */
+.search-view-toggle {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  /* Phones: the page scrolls normally */
+  .search-page {
+    height: auto;
+  }
+  .search-filters {
+    padding: 14px 16px;
+  }
+  .search-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .search-list {
+    overflow-y: visible;
+    padding: 16px 16px 96px;
+  }
+  .search-list-head {
+    flex-wrap: wrap;
+  }
+
+  /* One view at a time: the list, or the map with the tapped space over it */
+  .search-map {
+    display: none;
+    height: calc(100dvh - 140px);
+    margin: 12px;
+  }
+  .search-show-map .search-list {
+    display: none;
+  }
+  .search-show-map .search-map {
+    display: block;
+  }
+  .search-show-map .search-map-card {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    left: 12px;
+    right: 12px;
+    bottom: 80px;
+  }
+
+  .search-view-toggle {
+    display: inline-flex;
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(22, 33, 58, 0.25);
+  }
+}

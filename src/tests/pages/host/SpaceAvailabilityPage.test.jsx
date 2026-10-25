@@ -5,7 +5,7 @@ import apiCall from '../../../utils/apiCall'
 import { fakeApi, owner, renderApp } from '../../testUtils'
 
 vi.mock('../../../utils/apiCall', () => ({ default: vi.fn() }))
-vi.mock('../../../components/ui/MapPicker', () => ({ default: () => <div>Map</div> }))
+vi.mock('../../../components/ui/map/MapPicker', () => ({ default: () => <div>Map</div> }))
 
 const space = { id: 1, title: 'Quiet study room', minHours: 2, maxHours: 6, advanceNoticeHours: 3, bufferMinutes: 30 }
 // Sun–Thu 17–22, Friday closed, Saturday 10–14 and 17–22 (as in the design)

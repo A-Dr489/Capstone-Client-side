@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import { Link, Navigate, Outlet } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
-import Spinner from '../ui/Spinner'
+import Spinner from '../ui/display/Spinner'
 
 // Wraps routes that need a logged-in user (see App.jsx):
 //   <Route element={<ProtectedRoute />}>                     any logged-in user

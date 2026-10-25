@@ -1,27 +1,21 @@
 import { useContext, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
 import { formatMonthYear } from '../../utils/format'
 import { imageFileError, passwordError, phoneError, toFullPhone, toLocalPhone } from '../../utils/validation'
-import Avatar from '../../components/ui/Avatar'
-import Button from '../../components/ui/Button'
-import ErrorMessage from '../../components/ui/ErrorMessage'
-import Icon from '../../components/ui/Icon'
-import Input from '../../components/ui/Input'
-import PhoneInput from '../../components/ui/PhoneInput'
-import StatusBadge from '../../components/ui/StatusBadge'
+import Avatar from '../../components/ui/display/Avatar'
+import Button from '../../components/ui/form/Button'
+import ErrorMessage from '../../components/ui/display/ErrorMessage'
+import Icon from '../../components/ui/display/Icon'
+import Input from '../../components/ui/form/Input'
+import PhoneInput from '../../components/ui/form/PhoneInput'
+import StatusBadge from '../../components/ui/display/StatusBadge'
 import './ProfilePage.css'
 
 const roleNames = { user: 'Renter', owner: 'Space owner', admin: 'Admin' }
-const idBadges = {
-  pending: ['amber', 'Owner ID: pending review'],
-  verified: ['green', 'Owner ID: verified'],
-  rejected: ['red', 'Owner ID: not approved'],
-}
 
-// FR-02: the logged-in user's own profile: details, photo, password, and the
-// email / owner-ID status. Only reachable when logged in (ProtectedRoute).
+// FR-02: the logged-in user's own profile: details, photo, password, and whether the
+// email is confirmed. Only reachable when logged in (ProtectedRoute).
 export default function ProfilePage() {
   const { user, setUser } = useContext(AuthContext)
 
@@ -117,8 +111,6 @@ export default function ProfilePage() {
     setSavingPassword(false)
   }
 
-  const idBadge = idBadges[user.identityStatus]
-
   return (
     <div className="page">
       <h1 className="page-title">Your profile</h1>
@@ -131,7 +123,6 @@ export default function ProfilePage() {
             <p>{user.fullName}</p>
             <span className="hint">Member since {formatMonthYear(user.createdAt)}</span>
           </div>
-          {idBadge && <StatusBadge status={user.identityStatus} label={idBadge[1]} />}
           <div className="profile-rows">
             <div className="profile-row">
               <span>Late cancellations</span>
@@ -145,45 +136,23 @@ export default function ProfilePage() {
         </aside>
 
         <div className="profile-main">
-          {/* Verification */}
+          {/* Email confirmation */}
           <section className="card section">
-            <h2 className="section-title">Verification</h2>
+            <h2 className="section-title">Email</h2>
             <div>
               <div className="profile-row profile-row-first">
                 {user.emailVerified ? (
                   <>
                     <span className="profile-check"><Icon name="check" color="#1b6139" strokeWidth={2.5} /> Email address confirmed</span>
-                    <StatusBadge status="verified" label="Done" />
+                    <StatusBadge status="done" />
                   </>
                 ) : (
                   <>
                     <span className="profile-check"><Icon name="alert" color="#7a4f00" /> Email address not confirmed yet. Open the link we emailed you.</span>
-                    <StatusBadge status="pending" label="Not confirmed" />
+                    <StatusBadge status="waiting" label="Not confirmed" />
                   </>
                 )}
               </div>
-
-              {/* The owner ID is only shown to people who started listing a space */}
-              {user.identityStatus === 'pending' && (
-                <div className="profile-row">
-                  <span className="profile-check"><Icon name="clock" color="#7a4f00" /> Owner ID (front and back) submitted · only needed to list a space</span>
-                  <StatusBadge status="pending" />
-                </div>
-              )}
-              {user.identityStatus === 'verified' && (
-                <div className="profile-row">
-                  <span className="profile-check"><Icon name="check" color="#1b6139" strokeWidth={2.5} /> Owner ID approved</span>
-                  <StatusBadge status="verified" />
-                </div>
-              )}
-              {user.identityStatus === 'rejected' && (
-                <div className="profile-row">
-                  <span className="profile-check">
-                    <Icon name="alert" color="#9b2328" /> Owner ID not approved. <Link to="/host/verify-id">See why and upload again</Link>
-                  </span>
-                  <StatusBadge status="rejected" label="Not approved" />
-                </div>
-              )}
             </div>
           </section>
 

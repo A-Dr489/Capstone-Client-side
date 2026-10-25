@@ -7,7 +7,7 @@ import { backendError, fakeApi, owner, renderApp, renter } from '../../testUtils
 vi.mock('../../../utils/apiCall', () => ({ default: vi.fn() }))
 // The real map needs WebGL, which the test browser doesn't have. This stand-in has one button
 // that places the pin, and shows the error the page passes to it.
-vi.mock('../../../components/ui/MapPicker', () => ({
+vi.mock('../../../components/ui/map/MapPicker', () => ({
   default: ({ lat, onChange, error }) => (
     <div>
       <button type="button" onClick={() => onChange(35.5613, 45.4373)}>Place pin</button>
@@ -27,7 +27,7 @@ const emptyDraft = {
   id: 7, ownerId: 2, status: 'draft', title: 'Rooftop hall', description: '', categoryId: null, capacity: null,
   areaM2: null, city: 'Sulaimani', lat: null, lng: null, landmark: '', addressText: '', amenityIds: [],
   extraFeatures: [], hourlyPriceIqd: null, securityDepositIqd: null, paymentTiming: 'start', houseRules: '',
-  photos: [], rejectionReason: null, publishedAt: null, createdAt: '2026-10-04T09:00:00Z', updatedAt: '2026-10-04T09:00:00Z',
+  photos: [], publishedAt: null, createdAt: '2026-10-04T09:00:00Z', updatedAt: '2026-10-04T09:00:00Z',
 }
 // A draft with everything filled in except the declaration.
 const fullDraft = {
@@ -111,54 +111,69 @@ describe('SpaceFormPage', () => {
     expect(callsTo('patch', '/spaces/7')).toHaveLength(0)
   })
 
-  it("can't submit without a pin, a photo and the declaration", async () => {
+  it("can't publish without a pin, a photo and the declaration", async () => {
     spaceApi(emptyDraft)
     await openForm()
-    await userEvent.click(screen.getByRole('button', { name: 'Submit for verification' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Publish' }))
 
     expect(screen.getByText('Put the pin on the building entrance.')).toBeInTheDocument()
     expect(screen.getByText('Add at least one photo.')).toBeInTheDocument()
-    expect(screen.getByText('Tick this box to submit.')).toBeInTheDocument()
+    expect(screen.getByText('Tick this box to publish.')).toBeInTheDocument()
     expect(screen.getByText('Choose a category.')).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent('Fill in the highlighted fields.')
-    expect(callsTo('post', '/spaces/7/submit')).toHaveLength(0)
+    expect(callsTo('post', '/spaces/7/publish')).toHaveLength(0)
   })
 
-  it('shows the "verify your ID" link and disables submitting when the ID is not approved', async () => {
+  it('needs no ID: a renter with a confirmed email can publish, and nothing mentions an ID or a visit', async () => {
     spaceApi(fullDraft, renter)
     await openForm()
-    expect(screen.getByRole('link', { name: 'Verify my ID' })).toHaveAttribute('href', '/host/verify-id')
-    expect(screen.getByRole('button', { name: 'Submit for verification' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Save draft' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
+    expect(screen.queryByText(/\bID\b|verif|visit/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /ID/ })).not.toBeInTheDocument()
   })
 
-  it('saves, submits and moves on to booking the visit', async () => {
-    spaceApi(fullDraft, owner, {
-      'post /spaces/7/submit': { space: { ...fullDraft, status: 'awaiting_visit' } },
-      // what the visit page loads next
-      'get /spaces/7/visit': { visit: null },
-      'get /visit-slots/available': { items: [] },
+  it('saves, publishes and goes to the host dashboard, which re-reads the user', async () => {
+    let meCalls = 0
+    spaceApi(fullDraft, renter, {
+      'get /auth/me': () => ({ user: meCalls++ === 0 ? renter : { ...renter, role: 'owner' } }),
+      'post /spaces/7/publish': { space: { ...fullDraft, status: 'published', publishedAt: '2026-10-19T09:00:00Z' } },
+      'get /spaces/mine': { items: [], total: 0 }, // what the dashboard loads next
     })
     await openForm()
-    expect(screen.getByText('Your ID is verified. You can submit this space.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('checkbox', { name: /I confirm that I own this space/ }))
-    await userEvent.click(screen.getByRole('button', { name: 'Submit for verification' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Publish' }))
 
     expect(callsTo('patch', '/spaces/7')).toHaveLength(1)
-    expect(apiCall).toHaveBeenCalledWith('post', '/spaces/7/submit', { ownershipDeclared: true })
-    expect(await screen.findByRole('heading', { level: 1, name: 'Book your verification visit' })).toBeInTheDocument()
+    expect(apiCall).toHaveBeenCalledWith('post', '/spaces/7/publish', { ownershipDeclared: true })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Your spaces' })).toBeInTheDocument()
+    // the first publish made them an owner: the navbar now says "Host dashboard"
+    expect(await screen.findByRole('link', { name: 'Host dashboard' })).toBeInTheDocument()
   })
 
-  it("shows the backend's field errors when submitting fails", async () => {
+  it('disables Publish while it is working, so the backend never gets two requests', async () => {
+    let finish
     spaceApi(fullDraft, owner, {
-      'post /spaces/7/submit': () => {
-        throw backendError(400, 'Fill in the highlighted fields to submit.', { landmark: 'Add a nearby landmark.' })
+      'post /spaces/7/publish': () => new Promise((resolve) => { finish = resolve }),
+    })
+    await openForm()
+    await userEvent.click(screen.getByRole('checkbox', { name: /I confirm/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Publish' }))
+    expect(await screen.findByRole('button', { name: 'Please wait…' })).toBeDisabled()
+    expect(callsTo('post', '/spaces/7/publish')).toHaveLength(1)
+    finish({ space: { ...fullDraft, status: 'published' } })
+  })
+
+  it("shows the backend's field errors when publishing fails", async () => {
+    spaceApi(fullDraft, owner, {
+      'post /spaces/7/publish': () => {
+        throw backendError(400, 'Complete these items before publishing', { landmark: 'Add a landmark' })
       },
     })
     await openForm()
     await userEvent.click(screen.getByRole('checkbox', { name: /I confirm/ }))
-    await userEvent.click(screen.getByRole('button', { name: 'Submit for verification' }))
-    expect(await screen.findByText('Add a nearby landmark.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Publish' }))
+    expect(await screen.findByText('Add a landmark')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Complete these items before publishing')
   })
 
   it('places the pin through the map', async () => {
@@ -215,18 +230,14 @@ describe('SpaceFormPage', () => {
     expect(await screen.findByRole('img', { name: 'Photo 1' })).toHaveAttribute('src', '/p/12.jpg')
   })
 
-  it('warns about a new visit on a live space and only offers "Save changes"', async () => {
-    spaceApi({ ...fullDraft, status: 'published', publishedAt: '2026-09-20T12:00:00Z' })
+  it.each(['published', 'paused'])('a %s space only offers "Save changes" and stays live', async (status) => {
+    spaceApi({ ...fullDraft, status, publishedAt: '2026-09-20T12:00:00Z' })
     await openForm()
-    expect(screen.getByText(/goes back for a new verification visit/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Save changes' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Submit for verification' })).not.toBeInTheDocument()
-  })
-
-  it("shows the admin's reason on a rejected space", async () => {
-    spaceApi({ ...fullDraft, status: 'rejected', rejectionReason: 'The room is smaller than the photos.' })
-    await openForm()
-    expect(screen.getByRole('alert')).toHaveTextContent('The room is smaller than the photos.')
+    expect(screen.getByText('This space is live. Renters see your changes as soon as you save them.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /I confirm/ })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByText('Saved.')).toBeInTheDocument()
   })
 
   it("shows the backend's message when the space can't be opened", async () => {

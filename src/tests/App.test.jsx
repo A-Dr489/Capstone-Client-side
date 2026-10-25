@@ -6,10 +6,10 @@ import { admin, backendError, fakeApi, owner, renderApp, renter } from './testUt
 vi.mock('../utils/apiCall', () => ({ default: vi.fn() }))
 
 describe('App routes', () => {
-  it('shows the home page with the navbar to a logged-out visitor', async () => {
+  it('shows the search page with the navbar to a logged-out visitor', async () => {
     fakeApi({})
     renderApp('/')
-    expect(screen.getByRole('heading', { name: 'Find a space by the hour' })).toBeInTheDocument()
+    expect(await screen.findByLabelText('Category')).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: 'Log in' })).toBeInTheDocument()
   })
 
@@ -21,7 +21,6 @@ describe('App routes', () => {
 
   it.each([
     ['/host', 'Your spaces'],
-    ['/host/verify-id', 'Verify your identity to list a space'],
     ['/host/spaces/new', 'List a new space'],
     ['/bookings', 'My bookings'],
     ['/messages', 'Messages'],
@@ -46,23 +45,24 @@ describe('App routes', () => {
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
   })
 
-  it('uses the admin sidebar instead of the navbar on admin pages', async () => {
+  it('shows the admin a "coming soon" dashboard in the admin sidebar (the queues were removed)', async () => {
     fakeApi({ 'get /auth/me': { user: admin } })
-    renderApp('/admin/visits')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Verification visits' })).toBeInTheDocument()
+    renderApp('/admin')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Admin dashboard' })).toBeInTheDocument()
+    expect(screen.getByText('This page is coming in Sprint 4.')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Admin' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
   })
 
-  it('sends /admin to the identity checks page', async () => {
-    fakeApi({ 'get /auth/me': { user: admin } })
-    renderApp('/admin')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Owner identity checks' })).toBeInTheDocument()
+  it.each(['/host/verify-id', '/host/spaces/1/visit'])('%s no longer exists', async (url) => {
+    fakeApi({ 'get /auth/me': { user: owner } })
+    renderApp(url)
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
   })
 
   it('keeps non-admins out of the admin pages', async () => {
     fakeApi({ 'get /auth/me': { user: owner } })
-    renderApp('/admin/identity')
+    renderApp('/admin')
     expect(await screen.findByRole('heading', { name: "You can't open this page" })).toBeInTheDocument()
   })
 

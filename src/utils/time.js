@@ -1,5 +1,5 @@
 // Helpers for weekly hours ("17:00"–"22:00" style times, Sulaimani time),
-// used by the owner's availability page and the admin's visit office hours.
+// used by the owner's availability page and the search filters.
 
 // "00:00", "00:30" … "24:00": times go in 30-minute steps and never cross midnight.
 const TIMES = Array.from({ length: 49 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)

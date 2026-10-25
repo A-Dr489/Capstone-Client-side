@@ -62,9 +62,6 @@
   line-height: 1.5;
   color: var(--text-2);
 }
-.host-card-status-rejected {
-  color: #7a1b1f;
-}
 .host-card-actions {
   display: flex;
   gap: 8px;

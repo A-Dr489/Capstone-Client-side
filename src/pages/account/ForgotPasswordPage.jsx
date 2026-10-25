@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import apiCall from '../../utils/apiCall'
 import { emailError } from '../../utils/validation'
-import Button from '../../components/ui/Button'
-import ErrorMessage from '../../components/ui/ErrorMessage'
-import Input from '../../components/ui/Input'
+import Button from '../../components/ui/form/Button'
+import ErrorMessage from '../../components/ui/display/ErrorMessage'
+import Input from '../../components/ui/form/Input'
 
 // FR-01: ask for a password reset link.
 // The backend always answers 200, so this page never reveals whether an email has an account.

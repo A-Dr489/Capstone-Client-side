@@ -3,59 +3,31 @@ import { Link } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
 import assetUrl from '../../utils/assetUrl'
-import { formatDate, formatPrice, formatShortDate, formatTime } from '../../utils/format'
-import Button from '../../components/ui/Button'
-import ErrorMessage from '../../components/ui/ErrorMessage'
-import Icon from '../../components/ui/Icon'
-import Spinner from '../../components/ui/Spinner'
-import StatusBadge from '../../components/ui/StatusBadge'
+import { formatDate, formatPrice } from '../../utils/format'
+import Button from '../../components/ui/form/Button'
+import ErrorMessage from '../../components/ui/display/ErrorMessage'
+import Icon from '../../components/ui/display/Icon'
+import Spinner from '../../components/ui/display/Spinner'
+import StatusBadge from '../../components/ui/display/StatusBadge'
 import './HostDashboardPage.css'
-
-// The ID prompt for each owner-ID status. Nothing is shown once the ID is verified.
-const idPrompts = {
-  none: {
-    icon: 'shield',
-    text: 'Verify your identity to submit a space. You can start a draft now; an admin checks your ID before your first space is submitted.',
-    link: 'Verify my ID',
-  },
-  pending: {
-    icon: 'clock',
-    text: 'Your ID is being reviewed. You can keep working on drafts and submit them once it is approved.',
-    link: 'View status',
-  },
-  rejected: {
-    icon: 'alert',
-    text: 'Your ID was not approved. Upload it again to submit your spaces.',
-    link: 'See why and upload again',
-  },
-}
 
 // The sentence under each card, by status.
 function statusText(space) {
   switch (space.status) {
     case 'draft':
-      return 'Add photos, a map pin and a price to submit it.'
-    case 'awaiting_visit':
-      return 'Book a verification visit so we can publish it.'
-    case 'visit_scheduled':
-      if (!space.visit) return 'Your verification visit is booked.'
-      return `Visit ${formatShortDate(space.visit.startsAt)}, ${formatTime(space.visit.startsAt)} · ${
-        space.visit.mode === 'video' ? 'Video call' : 'In person'
-      }`
+      return 'Not public yet. Add photos, a map pin and a price, then publish it.'
     case 'published':
       return `Live since ${formatDate(space.publishedAt)}. Renters can find and request it.`
     case 'paused':
       return "Paused. Renters can't find it until you turn it back on."
-    case 'rejected':
-      return `Admin note: "${space.rejectionReason}"`
     default:
       return ''
   }
 }
 
-// FR-05: the host's spaces as cards, each with its status and next actions, plus the ID prompt.
+// FR-05: the host's spaces as cards, each with its status and next actions.
 export default function HostDashboardPage() {
-  const { user, setUser } = useContext(AuthContext)
+  const { setUser } = useContext(AuthContext)
   const [spaces, setSpaces] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -67,9 +39,8 @@ export default function HostDashboardPage() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
 
-    // The user's role or ID status may have changed since login (e.g. an admin approved their
-    // first visit, which makes them an owner), so ask again. Until notifications arrive in
-    // Sprint 3, this is how the navbar learns about it.
+    // The user's role may have changed since login (publishing the first space makes them an
+    // owner), so ask again. This is how the navbar learns to say "Host dashboard".
     apiCall('get', '/auth/me')
       .then((data) => setUser(data.user))
       .catch(() => {}) // keep the user we have; a real logout shows up on the next request
@@ -101,27 +72,17 @@ export default function HostDashboardPage() {
     setBusyId(null)
   }
 
-  const prompt = idPrompts[user.identityStatus]
-
   return (
     <div className="page">
       <div className="host-header">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <h1 className="page-title">Your spaces</h1>
-          <p className="hint" style={{ fontSize: 15 }}>Every new space is visited by our team before it goes live.</p>
+          <p className="hint" style={{ fontSize: 15 }}>A space goes live as soon as you publish it.</p>
         </div>
         <Link to="/host/spaces/new" className="btn btn-primary">
           <Icon name="plus" size={18} strokeWidth={2.5} /> Add a new space
         </Link>
       </div>
-
-      {prompt && (
-        <div className="info-box" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-          <Icon name={prompt.icon} size={22} color="var(--navy)" />
-          <p style={{ flex: '1 1 300px' }}>{prompt.text}</p>
-          <Link to="/host/verify-id" className="btn btn-primary btn-sm">{prompt.link}</Link>
-        </div>
-      )}
 
       <ErrorMessage message={error} />
 
@@ -131,7 +92,7 @@ export default function HostDashboardPage() {
         <div className="card section" style={{ alignItems: 'flex-start' }}>
           <h2 className="section-title">You haven't listed a space yet</h2>
           <p className="hint" style={{ fontSize: 15 }}>
-            Start with a title. You can fill in the rest, add photos and submit it whenever you're ready.
+            Start with a title. You can fill in the rest, add photos and publish it whenever you're ready.
           </p>
         </div>
       )}
@@ -161,27 +122,14 @@ export default function HostDashboardPage() {
                     <span>No price yet</span>
                   )}
                 </p>
-                <p className={space.status === 'rejected' ? 'host-card-status host-card-status-rejected' : 'host-card-status'}>
-                  {statusText(space)}
-                </p>
+                <p className="host-card-status">{statusText(space)}</p>
 
                 <div className="host-card-actions">
                   {space.status === 'draft' && (
                     <>
-                      <Link to={`/host/spaces/${space.id}/edit`} className="btn btn-secondary btn-sm">Continue editing</Link>
-                      <Button variant="secondary" size="sm" onClick={() => deleteSpace(space)} disabled={busy}>Delete</Button>
-                    </>
-                  )}
-                  {space.status === 'awaiting_visit' && (
-                    <>
-                      <Link to={`/host/spaces/${space.id}/visit`} className="btn btn-primary btn-sm">Book visit</Link>
-                      <Link to={`/host/spaces/${space.id}/edit`} className="btn btn-secondary btn-sm">Edit</Link>
-                    </>
-                  )}
-                  {space.status === 'visit_scheduled' && (
-                    <>
-                      <Link to={`/host/spaces/${space.id}/visit`} className="btn btn-secondary btn-sm">View visit</Link>
+                      <Link to={`/host/spaces/${space.id}/edit`} className="btn btn-primary btn-sm">Continue editing</Link>
                       <Link to={`/host/spaces/${space.id}/availability`} className="btn btn-secondary btn-sm">Availability</Link>
+                      <Button variant="secondary" size="sm" onClick={() => deleteSpace(space)} disabled={busy}>Delete</Button>
                     </>
                   )}
                   {(space.status === 'published' || space.status === 'paused') && (
@@ -194,9 +142,6 @@ export default function HostDashboardPage() {
                         <Button variant="secondary" size="sm" onClick={() => changePause(space, 'unpause')} loading={busy}>Turn on</Button>
                       )}
                     </>
-                  )}
-                  {space.status === 'rejected' && (
-                    <Link to={`/host/spaces/${space.id}/edit`} className="btn btn-primary btn-sm">Fix and resubmit</Link>
                   )}
                 </div>
               </div>

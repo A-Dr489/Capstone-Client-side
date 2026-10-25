@@ -3,11 +3,11 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
 import { emailError, passwordError, phoneError, toFullPhone } from '../../utils/validation'
-import Button from '../../components/ui/Button'
-import Checkbox from '../../components/ui/Checkbox'
-import ErrorMessage from '../../components/ui/ErrorMessage'
-import Input from '../../components/ui/Input'
-import PhoneInput from '../../components/ui/PhoneInput'
+import Button from '../../components/ui/form/Button'
+import Checkbox from '../../components/ui/form/Checkbox'
+import ErrorMessage from '../../components/ui/display/ErrorMessage'
+import Input from '../../components/ui/form/Input'
+import PhoneInput from '../../components/ui/form/PhoneInput'
 
 // FR-01: create an account. The backend sends the confirmation email and logs the new user in.
 export default function RegisterPage() {

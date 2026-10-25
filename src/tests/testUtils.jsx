@@ -10,13 +10,12 @@ import App from '../App'
 const baseUser = {
   phone: '+9647701234567',
   emailVerified: true,
-  identityStatus: 'none',
   profilePhotoUrl: null,
   lateCancellations: 0,
   createdAt: '2026-09-14T09:00:00Z',
 }
 export const renter = { ...baseUser, id: 1, fullName: 'Dara Kamal', email: 'renter@roombnb.test', role: 'user' }
-export const owner = { ...baseUser, id: 2, fullName: 'Shilan Omer', email: 'owner@roombnb.test', role: 'owner', identityStatus: 'verified' }
+export const owner = { ...baseUser, id: 2, fullName: 'Shilan Omer', email: 'owner@roombnb.test', role: 'owner' }
 export const admin = { ...baseUser, id: 3, fullName: 'RoomBnB Admin', email: 'admin@roombnb.test', role: 'admin' }
 
 // Makes the fake apiCall answer like the backend would.

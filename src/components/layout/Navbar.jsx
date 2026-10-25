@@ -1,8 +1,8 @@
 import { useContext, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
-import Avatar from '../ui/Avatar'
-import Icon from '../ui/Icon'
+import Avatar from '../ui/display/Avatar'
+import Icon from '../ui/display/Icon'
 import './Navbar.css'
 
 // Top bar on every non-admin page.

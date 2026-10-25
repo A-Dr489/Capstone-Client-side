@@ -1,20 +1,19 @@
-import { useContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
 import assetUrl from '../../utils/assetUrl'
 import { formatDate, formatTime } from '../../utils/format'
 import { imageFileError } from '../../utils/validation'
-import Button from '../../components/ui/Button'
-import Checkbox from '../../components/ui/Checkbox'
-import ErrorMessage from '../../components/ui/ErrorMessage'
-import Icon from '../../components/ui/Icon'
-import Input from '../../components/ui/Input'
-import MapPicker from '../../components/ui/MapPicker'
-import Select from '../../components/ui/Select'
-import Spinner from '../../components/ui/Spinner'
-import StatusBadge from '../../components/ui/StatusBadge'
-import TextArea from '../../components/ui/TextArea'
+import Button from '../../components/ui/form/Button'
+import Checkbox from '../../components/ui/form/Checkbox'
+import ErrorMessage from '../../components/ui/display/ErrorMessage'
+import Icon from '../../components/ui/display/Icon'
+import Input from '../../components/ui/form/Input'
+import MapPicker from '../../components/ui/map/MapPicker'
+import Select from '../../components/ui/form/Select'
+import Spinner from '../../components/ui/display/Spinner'
+import StatusBadge from '../../components/ui/display/StatusBadge'
+import TextArea from '../../components/ui/form/TextArea'
 import './SpaceFormPage.css'
 
 const CITIES = ['Sulaimani', 'Erbil', 'Duhok', 'Baghdad']
@@ -25,7 +24,7 @@ const sections = [
   ['amenities', '3. Amenities'],
   ['price', '4. Price and rules'],
   ['photos', '5. Photos'],
-  ['submit', '6. Submit'],
+  ['publish', '6. Publish'],
 ]
 
 const MAX_EXTRA_FEATURES = 20 // the backend's limits
@@ -77,10 +76,9 @@ function wholeNumberError(value, message, min = 1) {
 }
 
 // FR-05, FR-06, FR-07: edit a listing. One page with sections (not a wizard) to keep it simple.
-// "Save draft" saves everything; "Submit for verification" saves, checks, then submits.
+// "Save draft" saves everything; "Publish" saves, checks, then publishes (the space is live at once).
 export default function SpaceFormPage() {
   const { id } = useParams()
-  const { user, setUser } = useContext(AuthContext)
   const navigate = useNavigate()
 
   const [space, setSpace] = useState(null)
@@ -94,7 +92,7 @@ export default function SpaceFormPage() {
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [savedMessage, setSavedMessage] = useState('')
-  const [saving, setSaving] = useState('') // '' | 'draft' | 'submit'
+  const [saving, setSaving] = useState('') // '' | 'draft' | 'publish'
 
   const [photos, setPhotos] = useState([])
   const [photoError, setPhotoError] = useState('')
@@ -113,12 +111,7 @@ export default function SpaceFormPage() {
         setAmenities(amenityData.items)
       })
       .catch((err) => setLoadError(err.message))
-
-    // The ID may have been approved since this tab loaded the user; Submit depends on it.
-    apiCall('get', '/auth/me')
-      .then((data) => setUser(data.user))
-      .catch(() => {})
-  }, [id, setUser])
+  }, [id])
 
   if (loadError) {
     return (
@@ -130,8 +123,7 @@ export default function SpaceFormPage() {
   }
   if (!form) return <Spinner />
 
-  const canSubmit = space.status === 'draft' || space.status === 'rejected'
-  const idVerified = user.identityStatus === 'verified'
+  const isDraft = space.status === 'draft' // a published or paused space only saves changes
 
   function setField(name, value) {
     setForm({ ...form, [name]: value })
@@ -175,8 +167,8 @@ export default function SpaceFormPage() {
     return found
   }
 
-  // What submitting needs (same list as the backend's check, PLAN.md POST /spaces/:id/submit).
-  function submitErrors() {
+  // What publishing needs (same list as the backend's check, PLAN.md POST /spaces/:id/publish).
+  function publishErrors() {
     const found = basicErrors()
     if (!form.categoryId) found.categoryId = 'Choose a category.'
     if (!form.capacity) found.capacity = 'Enter how many people fit.'
@@ -184,7 +176,7 @@ export default function SpaceFormPage() {
     if (!form.landmark.trim()) found.landmark = 'Add a nearby landmark.'
     if (!form.hourlyPriceIqd) found.hourlyPriceIqd = 'Enter the hourly price.'
     if (photos.length === 0) found.photos = 'Add at least one photo.'
-    if (!declared) found.ownershipDeclared = 'Tick this box to submit.'
+    if (!declared) found.ownershipDeclared = 'Tick this box to publish.'
     return found
   }
 
@@ -211,23 +203,20 @@ export default function SpaceFormPage() {
   async function saveDraft() {
     setSaving('draft')
     const saved = await save(basicErrors())
-    if (saved) {
-      setSavedMessage(
-        saved.status === 'awaiting_visit' && space.status !== 'awaiting_visit'
-          ? 'Saved. Because the location or capacity changed, the space needs a new verification visit.'
-          : 'Saved.',
-      )
-    }
+    if (saved) setSavedMessage('Saved.')
     setSaving('')
   }
 
-  async function submit() {
-    setSaving('submit')
-    const saved = await save(submitErrors())
+  // Saves, then publishes. The space is live at once, and the first published space makes the
+  // user an owner; the host dashboard re-reads the user, so the navbar updates there.
+  // The button stays disabled while this runs, so the backend never gets two publish requests.
+  async function publish() {
+    setSaving('publish')
+    const saved = await save(publishErrors())
     if (saved) {
       try {
-        await apiCall('post', `/spaces/${id}/submit`, { ownershipDeclared: true })
-        navigate(`/host/spaces/${id}/visit`) // next step: book the verification visit (FR-04)
+        await apiCall('post', `/spaces/${id}/publish`, { ownershipDeclared: true })
+        navigate('/host')
         return
       } catch (err) {
         setFormError(err.message)
@@ -274,7 +263,7 @@ export default function SpaceFormPage() {
       setPhotos(data.photos)
       setPhotoError('')
     } catch (err) {
-      setPhotoError(err.fields.photos || err.message) // e.g. the last photo of a submitted space
+      setPhotoError(err.fields.photos || err.message) // e.g. the last photo of a published space
     }
     setPhotoBusy(false)
   }
@@ -305,13 +294,10 @@ export default function SpaceFormPage() {
         </div>
       </div>
 
-      {space.status === 'rejected' && (
-        <ErrorMessage title="The admin rejected this space." message={`"${space.rejectionReason}" Fix it and submit again.`} />
-      )}
       {(space.status === 'published' || space.status === 'paused') && (
         <div className="info-box">
           <Icon name="info" size={22} color="var(--navy)" />
-          <p>This space is live. If you move the pin or raise the capacity, it goes back for a new verification visit before renters can book it again.</p>
+          <p>This space is live. Renters see your changes as soon as you save them.</p>
         </div>
       )}
 
@@ -351,8 +337,8 @@ export default function SpaceFormPage() {
             <div>
               <h2 className="section-title">Location</h2>
               <p className="hint">
-                Once the space is published, everyone can see this pin, the written address and the landmark, along
-                with your phone number.
+                Once the space is published, everyone can see this pin, the written address and the landmark. Your
+                phone number is never shown to renters.
               </p>
             </div>
             <MapPicker
@@ -548,35 +534,16 @@ export default function SpaceFormPage() {
             {errors.photos && <span className="field-error">{errors.photos}</span>}
           </section>
 
-          {/* 6. Submit */}
-          <section className="card section" id="submit">
-            {canSubmit ? (
+          {/* 6. Publish */}
+          <section className="card section" id="publish">
+            {isDraft ? (
               <>
                 <div>
-                  <h2 className="section-title">Submit for verification</h2>
+                  <h2 className="section-title">Publish</h2>
                   <p className="hint">
-                    After you submit, you'll book a short visit (in person or by video call). Your space goes live
-                    when the visit is approved.
+                    Your space goes live as soon as you publish it: renters can find it on the map and see its details.
                   </p>
                 </div>
-
-                {idVerified ? (
-                  <div className="id-ok">
-                    <Icon name="check" strokeWidth={2.5} /> Your ID is verified. You can submit this space.
-                  </div>
-                ) : (
-                  <div className="info-box" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-                    <Icon name="shield" size={22} color="var(--navy)" />
-                    <p style={{ flex: '1 1 260px' }}>
-                      {user.identityStatus === 'pending'
-                        ? 'Your ID is being reviewed. You can save this draft now and submit it once the ID is approved.'
-                        : 'You need a verified ID to submit a space. You can save this draft in the meantime.'}
-                    </p>
-                    <Link to="/host/verify-id" className="btn btn-primary btn-sm">
-                      {user.identityStatus === 'pending' ? 'View ID status' : 'Verify my ID'}
-                    </Link>
-                  </div>
-                )}
 
                 <div className="declaration">
                   <Checkbox checked={declared} onChange={(e) => setDeclared(e.target.checked)} error={errors.ownershipDeclared}>
@@ -596,11 +563,11 @@ export default function SpaceFormPage() {
 
             <div className="space-form-buttons">
               <Button variant="secondary" onClick={saveDraft} loading={saving === 'draft'} disabled={saving !== ''}>
-                {canSubmit ? 'Save draft' : 'Save changes'}
+                {isDraft ? 'Save draft' : 'Save changes'}
               </Button>
-              {canSubmit && (
-                <Button onClick={submit} loading={saving === 'submit'} disabled={saving !== '' || !idVerified}>
-                  Submit for verification
+              {isDraft && (
+                <Button onClick={publish} loading={saving === 'publish'} disabled={saving !== ''}>
+                  Publish
                 </Button>
               )}
               <span className="hint">

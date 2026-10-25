@@ -5,7 +5,7 @@ import apiCall from '../../../utils/apiCall'
 import { fakeApi, renderApp, renter } from '../../testUtils'
 
 vi.mock('../../../utils/apiCall', () => ({ default: vi.fn() }))
-vi.mock('../../../components/ui/MapPicker', () => ({ default: () => <div>Map</div> }))
+vi.mock('../../../components/ui/map/MapPicker', () => ({ default: () => <div>Map</div> }))
 
 describe('NewSpacePage', () => {
   it('needs a title', async () => {
