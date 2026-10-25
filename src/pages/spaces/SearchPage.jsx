@@ -97,7 +97,9 @@ export default function SearchPage() {
         if (!outdated) setResults({ key: queryKey, items: data.items, total: data.total, page: 1, error: '' })
       })
       .catch((err) => {
-        if (!outdated) setResults({ key: queryKey, items: [], total: 0, page: 1, error: err.message })
+        // A 400 names the wrong filter in `fields` (e.g. an old date from a shared link): show that message.
+        const message = Object.values(err.fields || {})[0] || err.message
+        if (!outdated) setResults({ key: queryKey, items: [], total: 0, page: 1, error: message })
       })
     return () => {
       outdated = true

@@ -5,6 +5,9 @@ import axios from 'axios'
 // vi.hoisted makes `request` exist before the vi.mock factory runs.
 const { request } = vi.hoisted(() => ({ request: vi.fn() }))
 vi.mock('axios', () => ({ default: { create: vi.fn(() => ({ request })) } }))
+// The mock table is empty right now, so the mock tests below give it a fake route.
+const { findMockRoute } = vi.hoisted(() => ({ findMockRoute: vi.fn(() => null) }))
+vi.mock('../../utils/mock/mockRoutes', () => ({ findMockRoute }))
 
 const { default: apiCall, SESSION_ENDED } = await import('../../utils/apiCall')
 // apiCall.js calls axios.create once, when it is first imported. Save that call now,
@@ -85,11 +88,12 @@ describe('apiCall', () => {
     window.removeEventListener(SESSION_ENDED, listener)
   })
 
-  // MOCK: the next two tests go when src/utils/mock/ is deleted
-  it('answers a mocked Sprint 2 endpoint from the mock when VITE_USE_MOCKS=true, without a request', async () => {
+  // MOCK: the next two tests go if src/utils/mock/ is ever deleted
+  it('answers a mocked endpoint from the mock when VITE_USE_MOCKS=true, without a request', async () => {
     vi.stubEnv('VITE_USE_MOCKS', 'true')
-    const result = await apiCall('get', '/spaces/mock-space-5')
-    expect(result.space.id).toBe('mock-space-5')
+    findMockRoute.mockImplementation((method, url) => (url === '/fake' ? () => ({ fake: true }) : null))
+    const result = await apiCall('get', '/fake')
+    expect(result).toEqual({ fake: true })
     expect(request).not.toHaveBeenCalled()
     vi.unstubAllEnvs()
   })

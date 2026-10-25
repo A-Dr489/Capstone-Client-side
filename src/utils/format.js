@@ -63,6 +63,15 @@ export function sulaimaniDate(isoString) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(isoString ? new Date(isoString) : new Date())
 }
 
+// "2026-10-20" + 7 -> "2026-10-27"
+export function addDays(date, days) {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10)
+}
+
+// How many days after today a booking may start (today + 34 = 5 weeks). The backend refuses
+// later dates in the search and shows them closed in the calendar.
+export const MAX_DAYS_AHEAD = 34
+
 // "+9647701234567" -> "+964 770 123 4567"
 export function formatPhone(phone) {
   const match = /^\+964(\d{3})(\d{3})(\d{4})$/.exec(phone || '')

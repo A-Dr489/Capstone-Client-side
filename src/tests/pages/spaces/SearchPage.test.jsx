@@ -231,6 +231,24 @@ describe('SearchPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('A map position is required')
   })
 
+  it('shows which filter the backend refused (e.g. an old date in a shared link)', async () => {
+    answer(() => {
+      throw backendError(400, 'Please correct the highlighted fields', { date: 'Use today or a later date' })
+    })
+    renderApp('/?lat=35.5&lng=45.4&date=2020-01-01&startTime=17:00&hours=2')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Use today or a later date')
+  })
+
+  it('lets the date go at most 34 days ahead, like the backend', async () => {
+    answer(() => ({ items: [], total: 0 }))
+    renderApp('/?lat=35.5&lng=45.4')
+    const date = await screen.findByLabelText('Date')
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baghdad' }).format(new Date())
+    const last = new Date(Date.parse(`${today}T00:00:00Z`) + 34 * 86400000).toISOString().slice(0, 10)
+    expect(date).toHaveAttribute('min', today)
+    expect(date).toHaveAttribute('max', last)
+  })
+
   it('switches between the list and the map on phones', async () => {
     answer(() => ({ items: [makeSpace(1)], total: 1 }))
     renderApp('/?lat=35.5&lng=45.4')

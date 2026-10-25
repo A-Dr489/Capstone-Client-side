@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import apiCall from '../../../utils/apiCall'
-import { formatShortDate, sulaimaniDate, toUtcIso } from '../../../utils/format'
+import { addDays, formatShortDate, sulaimaniDate, toUtcIso } from '../../../utils/format'
 import { timeOf } from '../../../utils/time'
 import ErrorMessage from '../display/ErrorMessage'
 import Icon from '../display/Icon'
@@ -8,8 +8,8 @@ import Spinner from '../display/Spinner'
 import './AvailabilityCalendar.css'
 
 const STATUS_TEXT = { free: 'Free', booked: 'Booked', closed: 'Closed' }
-// How many weeks after the current one "Next week" can reach. Bookings that far ahead
-// aren't offered, so the calendar doesn't suggest them (the backend applies the same limit in Sprint 3).
+// How many weeks after the current one "Next week" can reach: the last week ends on today + 34,
+// the furthest a booking can start (the backend shows later days as closed).
 const MAX_WEEKS_AHEAD = 4
 
 // FR-11: a week of a space's hours, half an hour per row, one column per day (Sulaimani time).
@@ -137,9 +137,4 @@ function openRows(days) {
 // "2026-10-20" -> "Tue 20 Oct"
 function dayLabel(date) {
   return formatShortDate(toUtcIso(date, '12:00'))
-}
-
-// "2026-10-20" + 7 -> "2026-10-27"
-function addDays(date, days) {
-  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10)
 }

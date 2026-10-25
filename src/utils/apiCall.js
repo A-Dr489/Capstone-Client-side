@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { findMockRoute } from './mock/mockRoutes' // MOCK: delete with src/utils/mock/
+import { findMockRoute } from './mock/mockRoutes' // MOCK: kept for the next sprints (empty while nothing is mocked)
 
 // One Axios instance for the whole app.
 // - withCredentials: the browser sends the httpOnly login cookie with every request.
@@ -18,8 +18,9 @@ const api = axios.create({
 // Returns the response body. On failure it throws an Error with a readable
 // `message`, plus `status` (HTTP code) and `fields` (per-field validation errors).
 export default async function apiCall(method, url, data, params) {
-  // MOCK: start. With VITE_USE_MOCKS=true, the Sprint 2 endpoints the backend hasn't built yet are
-  // answered by src/utils/mock/ after a short delay (like the network). Everything else is real.
+  // MOCK: start. With VITE_USE_MOCKS=true, the endpoints listed in src/utils/mock/mockRoutes.js
+  // (ones the backend hasn't built yet) are answered there after a short delay, like the network.
+  // Everything else is real.
   const mockRoute = import.meta.env.VITE_USE_MOCKS === 'true' && findMockRoute(method, url)
   if (mockRoute) {
     await new Promise((resolve) => setTimeout(resolve, 300))

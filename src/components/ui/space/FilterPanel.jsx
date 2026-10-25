@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { START_OPTIONS } from '../../../utils/time'
-import { sulaimaniDate } from '../../../utils/format'
+import { MAX_DAYS_AHEAD, addDays, sulaimaniDate } from '../../../utils/format'
 import Button from '../form/Button'
 import Checkbox from '../form/Checkbox'
 import Icon from '../display/Icon'
@@ -105,6 +105,7 @@ export default function FilterPanel({ values, categories, amenities, onChange })
           name="date"
           type="date"
           min={sulaimaniDate()}
+          max={addDays(sulaimaniDate(), MAX_DAYS_AHEAD)}
           value={values.date || ''}
           onChange={(e) => onChange({ date: e.target.value })}
         />
