@@ -63,6 +63,11 @@ export function sulaimaniDate(isoString) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(isoString ? new Date(isoString) : new Date())
 }
 
+// A short "when" for lists (chat, notifications): today "18:05", another day "Tue 4 Nov".
+export function formatWhen(isoString) {
+  return sulaimaniDate(isoString) === sulaimaniDate() ? formatTime(isoString) : formatShortDate(isoString)
+}
+
 // "2026-10-20" + 7 -> "2026-10-27"
 export function addDays(date, days) {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10)

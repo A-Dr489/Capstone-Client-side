@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
+import { onSocket } from '../../utils/socket'
 import assetUrl from '../../utils/assetUrl'
 import { formatDate, formatPrice, formatTime, formatTimeRange } from '../../utils/format'
 import Button from '../../components/ui/form/Button'
@@ -49,6 +50,7 @@ export default function BookingsPage() {
   const [list, setList] = useState({ key: null, items: [], total: 0, page: 1, error: '' })
   const [loadingMore, setLoadingMore] = useState(false)
   const [moreError, setMoreError] = useState('')
+  const [refresh, setRefresh] = useState(0) // bumped by a live 'booking:updated'
 
   useEffect(() => {
     let outdated = false
@@ -63,7 +65,11 @@ export default function BookingsPage() {
     return () => {
       outdated = true
     }
-  }, [key])
+  }, [key, refresh])
+
+  // Live (Phase 3.D): a booking changed (a new request, an answer, a check-out…), so load the
+  // tab again quietly; the list stays on screen meanwhile.
+  useEffect(() => onSocket('booking:updated', () => setRefresh((n) => n + 1)), [])
 
   async function loadMore() {
     setLoadingMore(true)

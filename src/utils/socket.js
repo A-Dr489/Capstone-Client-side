@@ -13,6 +13,8 @@ const listeners = {} // event -> [handler]
 // The window event the messages page sends after marking a conversation read, so the navbar's
 // unread badge counts again. (Not a socket event: it stays inside this browser tab.)
 export const MESSAGES_READ = 'roombnb:messages-read'
+// The same for notifications: sent after one or all are marked read, so the bell counts again.
+export const NOTIFICATIONS_READ = 'roombnb:notifications-read'
 
 export function connectSocket() {
   if (socket) return

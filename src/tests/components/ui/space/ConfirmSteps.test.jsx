@@ -97,7 +97,7 @@ describe('ConfirmSteps', () => {
 
   it('says it is waiting for the other person', () => {
     render(<ConfirmSteps booking={booking({ status: 'accepted', mineOnly: ['check_in'] })} now={NOW} onConfirm={() => {}} />)
-    expect(within(rows()[0]).getByText('Waiting for Sara. Reload the page to see when they confirm.')).toBeInTheDocument()
+    expect(within(rows()[0]).getByText('Waiting for Sara to confirm.')).toBeInTheDocument()
   })
 
   it('offers nothing more on a completed booking', () => {

@@ -3,6 +3,7 @@ import apiCall from '../../../utils/apiCall'
 import { addDays, sulaimaniDate } from '../../../utils/format'
 import { findMockRoute } from '../../../utils/mock/mockRoutes'
 import { OTHER_SIDE_DELAY, db } from '../../../utils/mock/mockBookings'
+import { fakeSocket } from '../../../utils/mock/fakeSocket'
 import { timeOf } from '../../../utils/time'
 
 // The booking mock reads the real space, its calendar and the user through apiCall; fake those here.
@@ -161,7 +162,11 @@ describe('mock bookings: check-in, payment and check-out (Phase 3.B)', () => {
     expect(booking.status).toBe('accepted')
     expect(booking.confirmations.check_in).toEqual({ renter: expect.any(String), owner: null })
 
+    const events = []
+    fakeSocket.onAny((event, data) => events.push([event, data]))
     vi.advanceTimersByTime(OTHER_SIDE_DELAY)
+    expect(events).toEqual([['booking:updated', { bookingId: now.id }]]) // the open page reloads (3.D)
+    fakeSocket.disconnect()
     const after = (await call('get', `/bookings/${now.id}`)).booking
     expect(after.status).toBe('in_progress')
     expect(after.confirmations.check_in.owner).toEqual(expect.any(String))

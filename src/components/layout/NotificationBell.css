@@ -1,0 +1,67 @@
+.bell {
+  position: relative;
+}
+
+/* The drop-down under the bell (desktop) */
+.bell-menu {
+  position: absolute;
+  top: 50px;
+  right: -60px;
+  z-index: 30;
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 12px 24px rgba(22, 33, 58, 0.12);
+  overflow: hidden;
+}
+.bell-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+.bell-read-all {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--link);
+  cursor: pointer;
+}
+.bell-list {
+  max-height: 380px;
+  overflow-y: auto;
+}
+.bell-message {
+  padding: 16px 14px;
+}
+.bell-all {
+  padding: 12px 14px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Phones: inside the menu, under the "Notifications" line */
+@media (max-width: 800px) {
+  .bell {
+    width: 100%;
+  }
+  .bell-menu {
+    position: static;
+    width: 100%;
+    margin: 4px 0 8px;
+    box-shadow: none;
+  }
+  .bell-list {
+    max-height: 300px;
+  }
+}

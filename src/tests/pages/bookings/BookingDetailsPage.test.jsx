@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import apiCall from '../../../utils/apiCall'
-import { backendError, fakeApi, owner, renderApp, renter } from '../../testUtils'
+import { backendError, emitSocket, fakeApi, owner, renderApp, renter } from '../../testUtils'
 
 vi.mock('../../../utils/apiCall', () => ({ default: vi.fn() }))
 
@@ -116,7 +116,7 @@ describe('BookingDetailsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: "I've arrived" }))
 
     expect(apiCall).toHaveBeenCalledWith('post', '/bookings/b1/confirm', { step: 'check_in' })
-    expect(await screen.findByText(/Waiting for Shilan. Reload the page/)).toBeInTheDocument()
+    expect(await screen.findByText(/Waiting for Shilan to confirm/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: "I've arrived" })).not.toBeInTheDocument()
   })
 
@@ -150,6 +150,23 @@ describe('BookingDetailsPage', () => {
     expect(await screen.findByText(/You kept the deposit at .*: “Broken chair”/)).toBeInTheDocument()
     expect(apiCall).toHaveBeenCalledWith('post', '/bookings/b1/keep-deposit', { reason: 'Broken chair' })
     expect(screen.getByRole('button', { name: 'The renter has left' })).toBeInTheDocument()
+  })
+
+  it("reloads itself when the backend says this booking changed, and ignores other bookings", async () => {
+    let current = booking({ myRole: 'renter', status: 'accepted', startAt: inHours(-0.2), endAt: inHours(1.8), expiresAt: null })
+    fakeApi({ 'get /auth/me': { user: renter }, 'get /bookings/b1': () => ({ booking: current }) })
+    renderApp('/bookings/b1')
+    await screen.findByRole('heading', { level: 1, name: 'Workshop room' })
+    const loads = () => apiCall.mock.calls.filter(([, u]) => u === '/bookings/b1').length
+    const before = loads()
+
+    emitSocket('booking:updated', { bookingId: 'other' })
+    expect(loads()).toBe(before)
+
+    current = { ...current, status: 'in_progress' }
+    emitSocket('booking:updated', { bookingId: 'b1' })
+    expect(await screen.findByText('In progress')).toBeInTheDocument()
+    expect(loads()).toBe(before + 1)
   })
 
   it('says the booking is not available to someone else', async () => {

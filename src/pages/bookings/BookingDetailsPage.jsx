@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import apiCall from '../../utils/apiCall'
+import { onSocket } from '../../utils/socket'
 import { formatDate, formatPhone, formatPrice, formatTime, formatTimeRange } from '../../utils/format'
 import Avatar from '../../components/ui/display/Avatar'
 import Button from '../../components/ui/form/Button'
@@ -45,8 +46,19 @@ export default function BookingDetailsPage() {
       .catch((err) => {
         if (!outdated) setPage({ id, booking: null, error: err, now: Date.now() })
       })
+    // Live (Phase 3.D): when the other person changes this booking (confirms a step, answers,
+    // cancels…), the backend sends 'booking:updated' and the page loads it again quietly.
+    const stopListening = onSocket('booking:updated', ({ bookingId }) => {
+      if (bookingId !== id) return
+      apiCall('get', `/bookings/${id}`)
+        .then((data) => {
+          if (!outdated) setPage({ id, booking: data.booking, error: null, now: Date.now() })
+        })
+        .catch(() => {}) // keep showing what we have; a reload shows any real problem
+    })
     return () => {
       outdated = true
+      stopListening()
     }
   }, [id])
 

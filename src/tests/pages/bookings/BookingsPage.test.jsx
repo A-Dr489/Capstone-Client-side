@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import apiCall from '../../../utils/apiCall'
-import { fakeApi, owner, renderApp, renter } from '../../testUtils'
+import { emitSocket, fakeApi, owner, renderApp, renter } from '../../testUtils'
 
 vi.mock('../../../utils/apiCall', () => ({ default: vi.fn() }))
 
@@ -66,6 +66,17 @@ describe('BookingsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Bookings I made' }))
     expect(await screen.findByText(/no requests waiting for an owner's answer/)).toBeInTheDocument()
     expect(lastQuery()).toMatchObject({ as: 'renter', tab: 'requests' })
+  })
+
+  it('loads the tab again, keeping the list on screen, when a booking changes live', async () => {
+    let items = [item(1)]
+    fakeApi({ 'get /auth/me': { user: renter }, 'get /bookings': () => ({ items, total: items.length }) })
+    renderApp('/bookings')
+    await screen.findByRole('link', { name: /Room 1/ })
+    items = [item(1), item(2)]
+    emitSocket('booking:updated', { bookingId: 'b2' })
+    expect(screen.getByRole('link', { name: /Room 1/ })).toBeInTheDocument() // no spinner in between
+    expect(await screen.findByRole('link', { name: /Room 2/ })).toBeInTheDocument()
   })
 
   it('"Show more bookings" adds the next page', async () => {

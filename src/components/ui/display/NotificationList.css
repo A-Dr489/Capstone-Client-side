@@ -1,0 +1,64 @@
+.notification-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+}
+.notification:hover {
+  background: var(--bg);
+}
+.notification-unread {
+  background: var(--tint);
+}
+.notification-unread:hover {
+  background: #e4ecf7;
+}
+
+.notification-icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* The same light backgrounds and dark colours as the badges (App.css) */
+.notification-icon-green { background: #e2f2e8; color: #1b6139; }
+.notification-icon-amber { background: #fff0d3; color: #7a4f00; }
+.notification-icon-red   { background: #fbe3e3; color: #9b2328; }
+.notification-icon-grey  { background: #eaedf2; color: #434c63; }
+.notification-icon-blue  { background: #e1ebf9; color: #1d4a87; }
+
+.notification-text {
+  min-width: 0;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.notification-dot {
+  flex-shrink: 0;
+  align-self: center;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c62828;
+}

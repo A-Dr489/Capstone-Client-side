@@ -5,6 +5,7 @@ import apiCall from '../../utils/apiCall'
 import { MESSAGES_READ, onSocket } from '../../utils/socket'
 import Avatar from '../ui/display/Avatar'
 import Icon from '../ui/display/Icon'
+import NotificationBell from './NotificationBell'
 import './Navbar.css'
 
 // Top bar on every non-admin page.
@@ -108,10 +109,7 @@ export default function Navbar() {
               {unread > 0 && <span className="navbar-badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
               <span className="navbar-phone-label">Messages</span>
             </Link>
-            <Link to="/notifications" className="icon-button" aria-label="Notifications" onClick={closeMenus}>
-              <Icon name="bell" size={22} />
-              <span className="navbar-phone-label">Notifications</span>
-            </Link>
+            <NotificationBell userId={user.id} onNavigate={closeMenus} />
 
             <div className="navbar-user">
               <button

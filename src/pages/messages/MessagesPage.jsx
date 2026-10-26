@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
-import { formatShortDate, formatTime, sulaimaniDate } from '../../utils/format'
+import { formatShortDate, formatTime, formatWhen, sulaimaniDate } from '../../utils/format'
 import { MESSAGES_READ, onSocket } from '../../utils/socket'
 import Avatar from '../../components/ui/display/Avatar'
 import Button from '../../components/ui/form/Button'
@@ -177,7 +177,7 @@ export default function MessagesPage() {
                   <span className="messages-item-text">
                     <span className="messages-item-top">
                       <strong>{c.otherPerson.fullName}</strong>
-                      {c.lastMessage && <span className="hint">{shortTime(c.lastMessage.createdAt)}</span>}
+                      {c.lastMessage && <span className="hint">{formatWhen(c.lastMessage.createdAt)}</span>}
                     </span>
                     <span className="messages-item-space">{c.myRole === 'owner' ? `Your space: ${c.space.title}` : c.space.title}</span>
                     <span className="messages-item-last">
@@ -277,7 +277,3 @@ function markRead(id, setList) {
     .catch(() => {}) // only the unread count is affected; the next read fixes it
 }
 
-// Today: "18:05"; another day: "Tue 4 Nov".
-function shortTime(iso) {
-  return sulaimaniDate(iso) === sulaimaniDate() ? formatTime(iso) : formatShortDate(iso)
-}

@@ -12,7 +12,7 @@ import './ConfirmSteps.css'
 // that also settles the deposit step (changed after your review, PLAN.md Phase 3.B).
 //   <ConfirmSteps booking={booking} now={loadedAt} busy={step} onConfirm={(step) => …} onKeepDeposit={(reason) => …} />
 // `now` is when the booking was loaded: the page shows what the backend allowed at that moment.
-// The other person's confirmations appear when the page is loaded again (your choice, until 3.D).
+// The other person's confirmations appear live: the page reloads the booking on 'booking:updated' (3.D).
 // onKeepDeposit returns a promise of an error message ('' when it worked).
 export default function ConfirmSteps({ booking, now, busy, onConfirm, onKeepDeposit }) {
   const [keeping, setKeeping] = useState(false) // the owner's "keep the deposit" form is open
@@ -126,7 +126,7 @@ export default function ConfirmSteps({ booking, now, busy, onConfirm, onKeepDepo
                 </form>
               )}
               {!isKept && !mine && problem && <span className="confirm-step-locked">{problem}</span>}
-              {!isKept && mine && !theirs && <span className="hint">Waiting for {otherName}. Reload the page to see when they confirm.</span>}
+              {!isKept && mine && !theirs && <span className="hint">Waiting for {otherName} to confirm.</span>}
             </div>
           </li>
         )

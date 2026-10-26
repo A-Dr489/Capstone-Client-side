@@ -1,5 +1,6 @@
 import apiCall from '../apiCall'
 import { addDays, sulaimaniDate, toUtcIso } from '../format'
+import { serverEmit } from './fakeSocket'
 import { fail } from './mockRoutes'
 
 // TEMPORARY fake bookings for Phases 3.A and 3.B (PLAN.md), until the backend builds /bookings.
@@ -280,7 +281,10 @@ export function confirm({ id }, query, body) {
 
   const otherSide = booking.role === 'renter' ? 'owner' : 'renter'
   setTimeout(() => {
-    if (!stepProblem(booking, body.step, Date.now())) saveConfirmation(booking, body.step, otherSide)
+    if (stepProblem(booking, body.step, Date.now())) return
+    saveConfirmation(booking, body.step, otherSide)
+    // Phase 3.D: the backend tells both people's open pages that the booking changed (silently, no bell).
+    serverEmit('booking:updated', { bookingId: booking.id })
   }, OTHER_SIDE_DELAY)
   return { booking: answer(booking) }
 }

@@ -2,6 +2,7 @@
 const listeners = {}
 
 export const MESSAGES_READ = 'roombnb:messages-read'
+export const NOTIFICATIONS_READ = 'roombnb:notifications-read'
 export function connectSocket() {}
 export function disconnectSocket() {}
 

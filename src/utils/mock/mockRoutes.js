@@ -1,5 +1,6 @@
 import * as bookings from './mockBookings'
 import * as conversations from './mockConversations'
+import * as notifications from './mockNotifications'
 
 // TEMPORARY fake answers for endpoints the backend hasn't built yet.
 // apiCall uses them only when VITE_USE_MOCKS=true; every other request goes to the real backend.
@@ -28,6 +29,11 @@ const ROUTES = [
   { method: 'get', path: '/conversations/:id/messages', handler: conversations.messages },
   { method: 'post', path: '/conversations/:id/messages', handler: conversations.send },
   { method: 'post', path: '/conversations/:id/read', handler: conversations.read },
+  // Phase 3.D (mockNotifications.js)
+  { method: 'get', path: '/notifications', handler: notifications.list },
+  { method: 'get', path: '/notifications/unread-count', handler: notifications.unreadCount },
+  { method: 'post', path: '/notifications/read-all', handler: notifications.readAll },
+  { method: 'post', path: '/notifications/:id/read', handler: notifications.read },
 ]
 
 // Returns a function that answers the request (given its query string and body), or null when no

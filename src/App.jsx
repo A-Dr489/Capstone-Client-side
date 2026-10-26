@@ -21,6 +21,7 @@ import SpaceAvailabilityPage from './pages/host/SpaceAvailabilityPage'
 import BookingsPage from './pages/bookings/BookingsPage'
 import BookingDetailsPage from './pages/bookings/BookingDetailsPage'
 import MessagesPage from './pages/messages/MessagesPage'
+import NotificationsPage from './pages/account/NotificationsPage'
 
 // Every page of the app and its URL.
 // ProtectedRoute decides who may open the routes inside it (see that file).
@@ -48,7 +49,7 @@ export default function App() {
             <Route path="/bookings/:id" element={<BookingDetailsPage />} />
             <Route path="/messages" element={<MessagesPage />} />
             <Route path="/messages/:conversationId" element={<MessagesPage />} />
-            <Route path="/notifications" element={<ComingSoonPage title="Notifications" sprint={3} />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
           </Route>
 
           {/* Logged in with a confirmed email: hosting (PLAN.md, Phase 1.B "who may call what") */}
