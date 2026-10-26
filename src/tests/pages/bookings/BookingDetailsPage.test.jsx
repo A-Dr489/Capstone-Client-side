@@ -39,6 +39,7 @@ describe('BookingDetailsPage', () => {
     expect(screen.getByText('Pottery class')).toBeInTheDocument()
     expect(screen.getByText('24,000 IQD')).toBeInTheDocument()
     expect(screen.getByText('Sarchinar Road 40, Sulaimani')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Message the renter' })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Accept request' }))
     expect(await screen.findByText('Confirmed')).toBeInTheDocument()
@@ -72,6 +73,7 @@ describe('BookingDetailsPage', () => {
     expect(screen.queryByText(/\+964/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Accept request' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cancel request' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Message your host' })).toBeInTheDocument()
   })
 
   it('warns about a late cancellation less than 24 hours before the start', async () => {

@@ -1,4 +1,5 @@
 import * as bookings from './mockBookings'
+import * as conversations from './mockConversations'
 
 // TEMPORARY fake answers for endpoints the backend hasn't built yet.
 // apiCall uses them only when VITE_USE_MOCKS=true; every other request goes to the real backend.
@@ -19,6 +20,14 @@ const ROUTES = [
   // Phase 3.B
   { method: 'post', path: '/bookings/:id/confirm', handler: bookings.confirm },
   { method: 'post', path: '/bookings/:id/keep-deposit', handler: bookings.keepDeposit },
+  // Phase 3.C (mockConversations.js); the live part is in fakeSocket.js
+  { method: 'get', path: '/conversations', handler: conversations.list },
+  { method: 'get', path: '/conversations/unread-count', handler: conversations.unreadCount },
+  { method: 'post', path: '/conversations', handler: conversations.create },
+  { method: 'get', path: '/conversations/:id', handler: conversations.details },
+  { method: 'get', path: '/conversations/:id/messages', handler: conversations.messages },
+  { method: 'post', path: '/conversations/:id/messages', handler: conversations.send },
+  { method: 'post', path: '/conversations/:id/read', handler: conversations.read },
 ]
 
 // Returns a function that answers the request (given its query string and body), or null when no

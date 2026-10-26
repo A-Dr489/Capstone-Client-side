@@ -1,5 +1,6 @@
 import { createContext, useEffect, useState } from 'react'
 import apiCall from '../utils/apiCall'
+import { connectSocket, disconnectSocket } from '../utils/socket'
 
 // Who is logged in, available to every page:
 //   const { user, setUser, loading, logout } = useContext(AuthContext)
@@ -27,6 +28,14 @@ export function AuthProvider({ children }) {
     window.addEventListener('roombnb:session-ended', forgetUser)
     return () => window.removeEventListener('roombnb:session-ended', forgetUser)
   }, [])
+
+  // The live connection (chat, and notifications in 3.D) is open while someone is logged in.
+  const userId = user ? user.id : null
+  useEffect(() => {
+    if (!userId) return
+    connectSocket()
+    return () => disconnectSocket()
+  }, [userId])
 
   async function logout() {
     try {

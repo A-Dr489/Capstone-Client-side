@@ -30,11 +30,11 @@ export const STEPS = ['check_in', 'deposit_paid', 'payment', 'deposit_returned',
 // Who "you" are in the fake bookings. Pages never show your own name on a booking.
 const YOU = { id: 'mock-you', fullName: 'You', profilePhotoUrl: null, phone: null }
 
-const OWNERS = {
+export const OWNERS = {
   shilan: { id: 'mock-user-1', fullName: 'Shilan Ahmed', profilePhotoUrl: null },
   karwan: { id: 'mock-user-2', fullName: 'Karwan Omer', profilePhotoUrl: null },
 }
-const RENTERS = {
+export const RENTERS = {
   sara: { id: 'mock-user-3', fullName: 'Sara Mahmoud', profilePhotoUrl: null, phone: '+9647501112233' },
   aram: { id: 'mock-user-4', fullName: 'Aram Ali', profilePhotoUrl: null, phone: '+9647704445566' },
   lana: { id: 'mock-user-5', fullName: 'Lana Hussein', profilePhotoUrl: null, phone: '+9647517778899' },
@@ -42,7 +42,7 @@ const RENTERS = {
 }
 
 // The space fields a booking carries (the written address is on every booking: location is public).
-const SPACES = {
+export const SPACES = {
   study: {
     id: 'mock-space-1', title: 'Quiet study room near Salim Street', city: 'Sulaimani', coverPhotoUrl: null,
     landmark: 'Opposite the Grand Millennium hotel', addressText: 'Salim Street, building 12, 2nd floor',

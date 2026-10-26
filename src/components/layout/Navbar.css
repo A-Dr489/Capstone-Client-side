@@ -59,6 +59,7 @@
 }
 
 .icon-button {
+  position: relative; /* for the unread badge */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -72,6 +73,22 @@
 }
 .icon-button:hover {
   background: var(--tint);
+}
+/* The red count on the messages icon */
+.navbar-badge {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #c62828;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
 }
 
 /* Text next to the messages/notifications icons, shown only in the phone menu */
@@ -216,6 +233,9 @@
   }
   .navbar-phone-label {
     display: inline;
+  }
+  .navbar-badge {
+    position: static; /* next to the "Messages" label in the phone menu */
   }
   .navbar-user {
     width: 100%;

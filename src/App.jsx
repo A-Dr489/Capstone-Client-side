@@ -20,6 +20,7 @@ import SpaceFormPage from './pages/host/SpaceFormPage'
 import SpaceAvailabilityPage from './pages/host/SpaceAvailabilityPage'
 import BookingsPage from './pages/bookings/BookingsPage'
 import BookingDetailsPage from './pages/bookings/BookingDetailsPage'
+import MessagesPage from './pages/messages/MessagesPage'
 
 // Every page of the app and its URL.
 // ProtectedRoute decides who may open the routes inside it (see that file).
@@ -45,7 +46,8 @@ export default function App() {
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/bookings" element={<BookingsPage />} />
             <Route path="/bookings/:id" element={<BookingDetailsPage />} />
-            <Route path="/messages" element={<ComingSoonPage title="Messages" sprint={3} />} />
+            <Route path="/messages" element={<MessagesPage />} />
+            <Route path="/messages/:conversationId" element={<MessagesPage />} />
             <Route path="/notifications" element={<ComingSoonPage title="Notifications" sprint={3} />} />
           </Route>
 

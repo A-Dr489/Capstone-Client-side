@@ -26,6 +26,16 @@ describe('Button', () => {
     await userEvent.click(button)
     expect(onClick).not.toHaveBeenCalled()
   })
+
+  it('shows a spinner instead of "Please wait…" when asked, keeping its text for its size', () => {
+    render(<Button loading spinner>Send</Button>)
+    const button = screen.getByRole('button')
+    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute('aria-busy', 'true')
+    expect(button.querySelector('.btn-spinner')).toBeInTheDocument()
+    expect(button).not.toHaveTextContent('Please wait')
+    expect(button.querySelector('.btn-spinner-text')).toHaveTextContent('Send') // hidden, keeps the width
+  })
 })
 
 describe('StatusBadge', () => {

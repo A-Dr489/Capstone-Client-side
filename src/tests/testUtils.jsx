@@ -1,10 +1,17 @@
 // Helpers shared by the page tests.
 // A test file that uses fakeApi must first replace apiCall with a fake, at the top of the file:
 //   vi.mock('<relative path>/utils/apiCall', () => ({ default: vi.fn() }))
-import { render } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import apiCall from '../utils/apiCall'
 import App from '../App'
+import { emitSocket as emit } from './socketStub'
+
+// Sends a live event to the app, as the backend would over the socket (setupTests.js replaces the
+// real connection):  emitSocket('message:new', { conversationId: 'c1', message: {…} })
+export function emitSocket(event, data) {
+  act(() => emit(event, data))
+}
 
 // Sample users in the same shape as GET /api/auth/me.
 const baseUser = {

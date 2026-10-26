@@ -5,6 +5,7 @@ import { formatDate, formatPhone, formatPrice, formatTime, formatTimeRange } fro
 import Avatar from '../../components/ui/display/Avatar'
 import Button from '../../components/ui/form/Button'
 import ConfirmSteps from '../../components/ui/space/ConfirmSteps'
+import MessageButton from '../../components/ui/space/MessageButton'
 import ErrorMessage from '../../components/ui/display/ErrorMessage'
 import Icon from '../../components/ui/display/Icon'
 import Spinner from '../../components/ui/display/Spinner'
@@ -271,9 +272,16 @@ export default function BookingDetailsPage() {
             <strong>{other.fullName}</strong>
             {/* Only the owner gets the renter's phone; the owner's phone is never shown (PLAN.md §0). */}
             {isOwner && other.phone && <a href={`tel:${other.phone}`}>{formatPhone(other.phone)}</a>}
-            {!isOwner && <span className="hint">Use the chat to reach your host (coming in Phase 3.C).</span>}
+            {!isOwner && <span className="hint">Use the chat to reach your host.</span>}
           </div>
-          <Link to={`/users/${other.id}`} className="btn btn-secondary btn-sm">View profile</Link>
+          <div className="booking-person-actions">
+            {isOwner ? (
+              <MessageButton spaceId={booking.space.id} renterId={booking.renter.id} label="Message the renter" />
+            ) : (
+              <MessageButton spaceId={booking.space.id} label="Message your host" />
+            )}
+            <Link to={`/users/${other.id}`} className="btn btn-ghost btn-sm">View profile</Link>
+          </div>
         </div>
       </section>
 

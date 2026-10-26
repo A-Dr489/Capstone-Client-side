@@ -1,6 +1,8 @@
-import { useContext, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../contexts/AuthContext'
+import apiCall from '../../utils/apiCall'
+import { MESSAGES_READ, onSocket } from '../../utils/socket'
 import Avatar from '../ui/display/Avatar'
 import Icon from '../ui/display/Icon'
 import './Navbar.css'
@@ -14,6 +16,37 @@ export default function Navbar() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [unread, setUnread] = useState(0) // unread messages, for the red badge (Phase 3.C)
+
+  // The page being shown, for the live handler below (which must not read an old value).
+  const { pathname } = useLocation()
+  const currentPath = useRef(pathname)
+  useEffect(() => {
+    currentPath.current = pathname
+  }, [pathname])
+
+  // Count the unread messages after login, when a message from someone else arrives,
+  // and after the messages page marks a conversation read.
+  const userId = user ? user.id : null
+  useEffect(() => {
+    if (!userId) return
+    const count = () =>
+      apiCall('get', '/conversations/unread-count')
+        .then((data) => setUnread(data.count))
+        .catch(() => {}) // the badge is a hint; the messages page shows the real state
+    count()
+    const stopListening = onSocket('message:new', ({ conversationId, message }) => {
+      // A message in the chat that is open on screen is read at once, so the badge doesn't change
+      // (counting now would show it as unread for a moment, before the page marks it read).
+      const chatIsOpen = currentPath.current === `/messages/${conversationId}`
+      if (message.senderId !== userId && !chatIsOpen) count()
+    })
+    window.addEventListener(MESSAGES_READ, count)
+    return () => {
+      stopListening()
+      window.removeEventListener(MESSAGES_READ, count)
+    }
+  }, [userId])
 
   function closeMenus() {
     setMenuOpen(false)
@@ -65,8 +98,14 @@ export default function Navbar() {
 
         {user && (
           <div className="navbar-actions">
-            <Link to="/messages" className="icon-button" aria-label="Messages" onClick={closeMenus}>
+            <Link
+              to="/messages"
+              className="icon-button"
+              aria-label={user && unread > 0 ? `Messages, ${unread} unread` : 'Messages'}
+              onClick={closeMenus}
+            >
               <Icon name="message" size={22} />
+              {unread > 0 && <span className="navbar-badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
               <span className="navbar-phone-label">Messages</span>
             </Link>
             <Link to="/notifications" className="icon-button" aria-label="Notifications" onClick={closeMenus}>

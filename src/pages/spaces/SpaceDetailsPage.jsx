@@ -4,6 +4,7 @@ import apiCall from '../../utils/apiCall'
 import { formatDate, formatMonthYear, formatPrice } from '../../utils/format'
 import AvailabilityCalendar from '../../components/ui/space/AvailabilityCalendar'
 import BookingPanel from '../../components/ui/space/BookingPanel'
+import MessageButton from '../../components/ui/space/MessageButton'
 import Avatar from '../../components/ui/display/Avatar'
 import Button from '../../components/ui/form/Button'
 import ErrorMessage from '../../components/ui/display/ErrorMessage'
@@ -18,8 +19,8 @@ const REVIEWS_PAGE = 10
 
 // FR-07 / FR-11: everything a renter needs to decide on a space. Public, no login needed.
 // Left: photos, details, amenities, rules, the hour-by-hour calendar, the location, the owner and the reviews.
-// Right (under the photos on phones): the price box with the booking panel (Phase 3.A).
-// Messaging arrives in Phase 3.C, so its button is shown but disabled.
+// Right (under the photos on phones): the price box with the booking panel (Phase 3.A)
+// and "Message the owner" (Phase 3.C).
 export default function SpaceDetailsPage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -243,8 +244,7 @@ export default function SpaceDetailsPage() {
             <dd>{bookingLength(space)}</dd>
           </dl>
           <BookingPanel space={space} />
-          <Button variant="secondary" fullWidth disabled>Message the owner</Button>
-          <p className="hint" style={{ textAlign: 'center' }}>Messages are coming soon.</p>
+          <MessageButton spaceId={space.id} ownerId={space.owner.id} fullWidth />
         </aside>
       </div>
     </div>
