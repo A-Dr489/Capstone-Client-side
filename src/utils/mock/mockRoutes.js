@@ -1,16 +1,28 @@
+import * as bookings from './mockBookings'
+
 // TEMPORARY fake answers for endpoints the backend hasn't built yet.
 // apiCall uses them only when VITE_USE_MOCKS=true; every other request goes to the real backend.
 // When an endpoint is ready on the backend, delete its line from ROUTES (FRONTEND_DOCS.md, Phase 2.A).
 //
-// Empty right now: every Sprint 2 endpoint is live (25 Oct 2026). Add a route here when a later
-// sprint needs the frontend before the backend, for example:
-//   { method: 'get', path: '/bookings/:id', handler: bookingDetails },
-//   function bookingDetails(params, query) { return { booking: { id: params.id, … } } }
-// Routes marked `mockIdsOnly` answer only for fake ids (starting with "mock-"); any other id goes to
-// the real backend, so a route like GET /spaces/:id never catches GET /spaces/mine.
-const ROUTES = []
+// A handler gets (params from the path, query string, request body) and returns the answer
+// (or a promise of it). Routes marked `mockIdsOnly` answer only for fake ids (starting with "mock-");
+// any other id goes to the real backend, so a route like GET /spaces/:id never catches GET /spaces/mine.
+const ROUTES = [
+  // Sprint 3, Phase 3.A (mockBookings.js)
+  { method: 'post', path: '/bookings/quote', handler: bookings.quote },
+  { method: 'post', path: '/bookings', handler: bookings.create },
+  { method: 'get', path: '/bookings', handler: bookings.list },
+  { method: 'get', path: '/bookings/:id', handler: bookings.details },
+  { method: 'post', path: '/bookings/:id/accept', handler: bookings.accept },
+  { method: 'post', path: '/bookings/:id/decline', handler: bookings.decline },
+  { method: 'post', path: '/bookings/:id/cancel', handler: bookings.cancel },
+  // Phase 3.B
+  { method: 'post', path: '/bookings/:id/confirm', handler: bookings.confirm },
+  { method: 'post', path: '/bookings/:id/keep-deposit', handler: bookings.keepDeposit },
+]
 
-// Returns a function that answers the request (given its query string), or null when no mock route matches.
+// Returns a function that answers the request (given its query string and body), or null when no
+// mock route matches.
 export function findMockRoute(method, url, routes = ROUTES) {
   const parts = url.split('?')[0].split('/').filter(Boolean)
   for (const route of routes) {
@@ -25,7 +37,7 @@ export function findMockRoute(method, url, routes = ROUTES) {
     if (!matches || (route.mockIdsOnly && !params.id.startsWith('mock-'))) continue
 
     // A copy, so a page can never change the fake data by accident.
-    return (query) => structuredClone(route.handler(params, query || {}))
+    return async (query, data) => structuredClone(await route.handler(params, query || {}, data || {}))
   }
   return null
 }

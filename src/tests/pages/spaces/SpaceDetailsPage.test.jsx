@@ -81,12 +81,13 @@ describe('SpaceDetailsPage', () => {
     expect(screen.queryByRole('link', { name: /call|phone/i })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'View profile' })).toHaveAttribute('href', '/users/mock-user-1')
 
-    // price box: price, deposit, payment; booking not open yet
+    // price box: price, deposit, payment; logged out, so booking asks to log in; messages not open yet
     const priceBox = screen.getByRole('complementary', { name: 'Price' })
     expect(within(priceBox).getByText('8,000 IQD')).toBeInTheDocument()
     expect(within(priceBox).getByText('25,000 IQD')).toBeInTheDocument()
     expect(within(priceBox).getByText('In cash, at the end of the booking')).toBeInTheDocument()
-    expect(within(priceBox).getByRole('button', { name: 'Request to book' })).toBeDisabled()
+    expect(within(priceBox).getByRole('link', { name: 'Log in to book' })).toHaveAttribute('href', '/login')
+    expect(within(priceBox).getByText(/Instant booking/)).toBeInTheDocument()
     expect(within(priceBox).getByRole('button', { name: 'Message the owner' })).toBeDisabled()
 
     expect(screen.getByText(/No reviews yet/)).toBeInTheDocument()

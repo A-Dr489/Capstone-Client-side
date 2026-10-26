@@ -1,0 +1,81 @@
+.confirm-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.confirm-step {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.confirm-step:first-child {
+  padding-top: 0;
+}
+.confirm-step:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.confirm-step-number {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--placeholder);
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 800;
+}
+.confirm-step-done .confirm-step-number {
+  background: #e2f2e8;
+  color: #1b6139;
+}
+
+.confirm-step-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 15px;
+}
+.confirm-step-sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+/* The owner kept the deposit: settled, but not a happy green tick */
+.confirm-step-number.confirm-step-kept {
+  background: #fff0d3;
+  color: #7a4f00;
+}
+.confirm-step-kept-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5c3c00;
+}
+.confirm-step-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.confirm-step-keep {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.confirm-step-locked {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}

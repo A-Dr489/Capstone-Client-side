@@ -51,6 +51,7 @@ function toForm(space) {
     securityDepositIqd: text(space.securityDepositIqd),
     paymentTiming: space.paymentTiming || 'start',
     houseRules: text(space.houseRules),
+    requiresApproval: Boolean(space.requiresApproval), // off = instant booking (the default)
   }
 }
 
@@ -482,6 +483,17 @@ export default function SpaceFormPage() {
               </div>
             </fieldset>
             <TextArea label="House rules" name="houseRules" value={form.houseRules} onChange={handleChange} error={errors.houseRules} />
+            <Checkbox
+              checked={form.requiresApproval}
+              onChange={(e) => setField('requiresApproval', e.target.checked)}
+              error={errors.requiresApproval}
+            >
+              <strong>Approve each booking request</strong>
+              <span className="hint" style={{ display: 'block', paddingTop: 4 }}>
+                Unticked: renters book free hours instantly. Ticked: you accept or decline each request within 12 hours.
+                You can change this at any time; requests already waiting stay as they are.
+              </span>
+            </Checkbox>
           </section>
 
           {/* 5. Photos */}

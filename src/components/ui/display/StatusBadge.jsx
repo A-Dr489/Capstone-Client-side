@@ -8,6 +8,15 @@ const looks = {
   published: ['green', 'Published'],
   paused: ['grey', 'Paused'],
   removed: ['red', 'Removed'],
+  // bookings.status
+  pending: ['amber', 'Waiting for the owner'],
+  accepted: ['green', 'Confirmed'],
+  declined: ['red', 'Declined'],
+  expired: ['grey', 'Expired'],
+  cancelled: ['grey', 'Cancelled'],
+  in_progress: ['blue', 'In progress'],
+  completed: ['green', 'Completed'],
+  missed: ['red', 'Missed'],
   // availability_exceptions.kind
   blocked: ['red', 'Blocked'],
   extra: ['blue', 'Extra hours'],

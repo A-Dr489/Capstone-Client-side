@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import apiCall from '../../utils/apiCall'
 import { formatDate, formatMonthYear, formatPrice } from '../../utils/format'
 import AvailabilityCalendar from '../../components/ui/space/AvailabilityCalendar'
+import BookingPanel from '../../components/ui/space/BookingPanel'
 import Avatar from '../../components/ui/display/Avatar'
 import Button from '../../components/ui/form/Button'
 import ErrorMessage from '../../components/ui/display/ErrorMessage'
@@ -17,8 +18,8 @@ const REVIEWS_PAGE = 10
 
 // FR-07 / FR-11: everything a renter needs to decide on a space. Public, no login needed.
 // Left: photos, details, amenities, rules, the hour-by-hour calendar, the location, the owner and the reviews.
-// Right (under the photos on phones): the price box. Booking and messaging arrive in Sprint 3,
-// so their buttons are shown but disabled.
+// Right (under the photos on phones): the price box with the booking panel (Phase 3.A).
+// Messaging arrives in Phase 3.C, so its button is shown but disabled.
 export default function SpaceDetailsPage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -241,9 +242,9 @@ export default function SpaceDetailsPage() {
             <dt>Length</dt>
             <dd>{bookingLength(space)}</dd>
           </dl>
-          <Button fullWidth disabled>Request to book</Button>
+          <BookingPanel space={space} />
           <Button variant="secondary" fullWidth disabled>Message the owner</Button>
-          <p className="hint" style={{ textAlign: 'center' }}>Booking and messages are coming soon.</p>
+          <p className="hint" style={{ textAlign: 'center' }}>Messages are coming soon.</p>
         </aside>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { findMockRoute } from './mock/mockRoutes' // MOCK: kept for the next sprints (empty while nothing is mocked)
+import { findMockRoute } from './mock/mockRoutes' // MOCK: delete the mock routes as the backend builds them
 
 // One Axios instance for the whole app.
 // - withCredentials: the browser sends the httpOnly login cookie with every request.
@@ -24,7 +24,7 @@ export default async function apiCall(method, url, data, params) {
   const mockRoute = import.meta.env.VITE_USE_MOCKS === 'true' && findMockRoute(method, url)
   if (mockRoute) {
     await new Promise((resolve) => setTimeout(resolve, 300))
-    return mockRoute(params)
+    return mockRoute(params, data)
   }
   // MOCK: end
 

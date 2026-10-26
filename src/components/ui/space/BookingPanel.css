@@ -1,0 +1,41 @@
+.booking-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* "Instant booking" / "The owner approves each request" */
+.booking-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--tint);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.booking-panel-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.booking-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.booking-quote > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.booking-quote strong {
+  font-size: 18px;
+}

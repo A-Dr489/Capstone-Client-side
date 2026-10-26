@@ -1,0 +1,130 @@
+/* "Bookings I made" / "Bookings of my spaces" (owners only) */
+.bookings-sides {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--placeholder);
+}
+.bookings-sides button {
+  border: none;
+  background: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.bookings-sides button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--navy);
+  box-shadow: 0 1px 4px rgba(22, 33, 58, 0.15);
+}
+
+.bookings-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.bookings-tabs button {
+  border: none;
+  background: none;
+  padding: 10px 14px;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bookings-tabs button[aria-current='page'] {
+  color: var(--navy);
+  border-bottom-color: var(--navy);
+}
+
+.bookings-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.booking-row {
+  display: flex;
+  gap: 16px;
+  padding: 14px;
+  color: var(--text);
+}
+.booking-row:hover {
+  text-decoration: none;
+  color: var(--text);
+  border-color: var(--border-input);
+  box-shadow: 0 6px 18px rgba(22, 33, 58, 0.08);
+}
+.booking-row-photo {
+  flex-shrink: 0;
+  width: 110px;
+  height: 84px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--placeholder);
+  color: #6b7590;
+}
+.booking-row-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.booking-row-body {
+  min-width: 0;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 14px;
+}
+.booking-row-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.booking-row-title {
+  font-size: 16px;
+}
+.booking-row-expiry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #7a4f00;
+  font-weight: 600;
+}
+
+.bookings-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .booking-row-photo {
+    width: 72px;
+    height: 72px;
+  }
+  .booking-row-head {
+    flex-direction: column;
+    gap: 6px;
+  }
+}

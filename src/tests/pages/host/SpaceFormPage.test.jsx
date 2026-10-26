@@ -92,6 +92,16 @@ describe('SpaceFormPage', () => {
     expect(await screen.findByText('Saved.')).toBeInTheDocument()
   })
 
+  it('sends the "Approve each booking request" choice (off by default = instant booking)', async () => {
+    spaceApi(emptyDraft)
+    await openForm()
+    const approval = screen.getByRole('checkbox', { name: /Approve each booking request/ })
+    expect(approval).not.toBeChecked()
+    await userEvent.click(approval)
+    await userEvent.click(screen.getByRole('button', { name: 'Save draft' }))
+    expect(callsTo('patch', '/spaces/7')[0][2]).toMatchObject({ requiresApproval: true })
+  })
+
   it('removes an extra feature with its × button', async () => {
     spaceApi({ ...emptyDraft, extraFeatures: ['Printer'] })
     await openForm()

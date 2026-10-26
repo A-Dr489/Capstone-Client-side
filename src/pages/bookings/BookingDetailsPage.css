@@ -1,0 +1,94 @@
+.booking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.booking-header > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The sentence about the status, coloured like its badge */
+.booking-status {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--tint);
+  color: #243457;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.booking-status svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.booking-status-pending { background: #fff0d3; color: #5c3c00; }
+.booking-status-accepted,
+.booking-status-completed { background: #e2f2e8; color: #174f2f; }
+.booking-status-declined,
+.booking-status-missed { background: #fbe3e3; color: #7a1b1f; }
+
+.booking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.booking-reason {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.booking-late {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #7a1b1f;
+}
+
+.booking-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 20px;
+  font-size: 15px;
+}
+.booking-facts dt {
+  font-weight: 700;
+}
+.booking-facts dd {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.booking-person {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.booking-person-text {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 16px;
+}
+
+@media (max-width: 600px) {
+  .booking-header {
+    flex-direction: column;
+  }
+  .booking-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .booking-facts dd {
+    margin-bottom: 8px;
+  }
+  .booking-actions .btn {
+    flex-grow: 1;
+  }
+}
