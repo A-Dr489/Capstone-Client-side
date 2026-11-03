@@ -37,6 +37,7 @@ function startingNotifications() {
     notification('booking_reminder', 'Starts in 1 hour', 'Group study at Quiet study room near Salim Street.', bookingLink(made('accepted', 'Group study')), 70, false),
     notification('booking_instant', 'New booking', 'Rebaz Kareem booked Your podcast studio (fake), 2 hours.', bookingLink(mine('accepted', 'Rebaz')), 180),
     notification('booking_requested', 'New booking request', 'Lana Hussein wants to book Your workshop room (fake), 1 hour.', bookingLink(mine('pending', 'Lana')), 300),
+    notification('booking_timed_out', 'Booking timed out', 'Nobody checked out of your booking at Meeting room with projector, so it was closed automatically.', bookingLink(made('timed_out')), 1440),
     notification('booking_completed', 'Booking completed', 'Your booking at Meeting room with projector is completed.', bookingLink(made('completed')), 3 * 1440),
     notification('booking_declined', 'Request declined', 'Shilan Ahmed declined your request: "The room is being painted that week, sorry!"', bookingLink(made('declined')), 6 * 1440),
     notification('booking_cancelled', 'Booking cancelled', 'You cancelled your booking at Meeting room with projector.', bookingLink(made('cancelled')), 9 * 1440),

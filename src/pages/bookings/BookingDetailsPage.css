@@ -26,7 +26,8 @@
   flex-shrink: 0;
   margin-top: 2px;
 }
-.booking-status-pending { background: #fff0d3; color: #5c3c00; }
+.booking-status-pending,
+.booking-status-timed_out { background: #fff0d3; color: #5c3c00; }
 .booking-status-accepted,
 .booking-status-completed { background: #e2f2e8; color: #174f2f; }
 .booking-status-declined,

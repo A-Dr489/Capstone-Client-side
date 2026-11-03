@@ -18,6 +18,7 @@ const ICONS = {
   booking_expired: ['clock', 'grey'],
   booking_reminder: ['bell', 'blue'],
   deposit_kept: ['alert', 'amber'],
+  booking_timed_out: ['alert', 'amber'],
   booking_missed: ['alert', 'red'],
 }
 

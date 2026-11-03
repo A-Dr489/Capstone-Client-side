@@ -147,7 +147,7 @@ function stepProblem(booking, step, now) {
     if (now >= Date.parse(booking.endAt)) return 'The booking time is over.'
     return ''
   }
-  if (status !== 'in_progress') return status === 'completed' ? 'Not confirmed before the booking ended.' : 'After you both check in.'
+  if (status !== 'in_progress') return ['completed', 'timed_out'].includes(status) ? 'Not confirmed before the booking ended.' : 'After you both check in.'
   if (step === 'deposit_returned' && (!both('deposit_paid') || !both('payment'))) {
     return 'After you both confirm the deposit and the payment.'
   }

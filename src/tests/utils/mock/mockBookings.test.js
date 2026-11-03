@@ -51,7 +51,7 @@ describe('mock bookings: lists and details', () => {
     expect(requests.total).toBe(3)
     expect(requests.items.map((b) => b.otherPerson.fullName)).toEqual(['Sara Mahmoud', 'Aram Ali', 'Lana Hussein'])
     const past = await call('get', '/bookings', { as: 'renter', tab: 'past' })
-    expect(past.items.map((b) => b.status)).toEqual(['completed', 'declined', 'cancelled', 'expired'])
+    expect(past.items.map((b) => b.status)).toEqual(['timed_out', 'completed', 'declined', 'cancelled', 'expired'])
     expect(Object.keys(past.items[0]).sort()).toEqual(
       ['attendees', 'endAt', 'expiresAt', 'hours', 'id', 'otherPerson', 'requiresApproval', 'space', 'startAt', 'status', 'totalPriceIqd'].sort(),
     )
@@ -225,8 +225,17 @@ describe('mock bookings: check-in, payment and check-out (Phase 3.B)', () => {
 
     const meeting = find((b) => b.role === 'renter' && b.status === 'in_progress')
     meeting.endAt = new Date(Date.now() - 2 * 3600000 - 1000).toISOString()
-    expect((await call('get', `/bookings/${meeting.id}`)).booking.status).toBe('in_progress') // nobody checked out
     meeting.confirmations.check_out.renter = new Date().toISOString()
     expect((await call('get', `/bookings/${meeting.id}`)).booking.status).toBe('completed')
+  })
+
+  it('times out an in-progress booking nobody checked out of, 2 h after the end', async () => {
+    const sara = find((b) => b.role === 'owner' && b.status === 'in_progress')
+    sara.endAt = new Date(Date.now() - 3600000).toISOString()
+    expect((await call('get', `/bookings/${sara.id}`)).booking.status).toBe('in_progress') // only 1 h past
+    sara.endAt = new Date(Date.now() - 2 * 3600000 - 1000).toISOString()
+    expect((await call('get', `/bookings/${sara.id}`)).booking.status).toBe('timed_out')
+    const past = await call('get', '/bookings', { as: 'owner', tab: 'past' })
+    expect(past.items.map((b) => b.id)).toContain(sara.id)
   })
 })

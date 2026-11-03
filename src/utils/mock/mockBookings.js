@@ -121,6 +121,10 @@ export const db = {
     fake('renter', SPACES.meeting, OWNERS.karwan, nowSlot(-60), 3, 'in_progress', {
       attendees: 5, confirmations: confirmedSteps(nowSlot(-60), ['check_in']),
     }),
+    // Nobody checked out within 2 h of the end
+    fake('renter', SPACES.meeting, OWNERS.karwan, at(-1, '10:00'), 2, 'timed_out', {
+      attendees: 3, confirmations: confirmedSteps(at(-1, '10:00'), ['check_in', 'payment']),
+    }),
     fake('renter', SPACES.meeting, OWNERS.karwan, at(-3, '18:00'), 2, 'completed', {
       attendees: 5, confirmations: confirmedSteps(at(-3, '18:00'), ['check_in', 'payment', 'check_out']),
     }),
@@ -148,7 +152,7 @@ const TABS = {
   requests: ['pending'],
   upcoming: ['accepted'],
   active: ['in_progress'],
-  past: ['completed', 'declined', 'expired', 'cancelled', 'missed'],
+  past: ['completed', 'timed_out', 'declined', 'expired', 'cancelled', 'missed'],
 }
 
 // ---------- the endpoints ----------
@@ -347,14 +351,15 @@ function listItem(booking) {
 // Stands in for the backend's every-minute job (PLAN.md, Phases 3.A and 3.B):
 //   - a waiting request past its expiry becomes expired
 //   - a confirmed booking whose end has passed without both check-ins becomes missed
-//   - an in-progress booking that one side checked out of becomes completed 2 h after its end
+//   - 2 h after its end, an in-progress booking becomes completed if one side checked out,
+//     or timed_out if nobody did (changed after your review)
 function runJobs() {
   const now = Date.now()
   for (const b of db.bookings) {
     if (b.status === 'pending' && Date.parse(b.expiresAt) <= now) b.status = 'expired'
     if (b.status === 'accepted' && Date.parse(b.endAt) <= now) b.status = 'missed'
     const anyCheckOut = b.confirmations.check_out.renter || b.confirmations.check_out.owner
-    if (b.status === 'in_progress' && anyCheckOut && Date.parse(b.endAt) + 2 * HOUR <= now) b.status = 'completed'
+    if (b.status === 'in_progress' && Date.parse(b.endAt) + 2 * HOUR <= now) b.status = anyCheckOut ? 'completed' : 'timed_out'
   }
 }
 

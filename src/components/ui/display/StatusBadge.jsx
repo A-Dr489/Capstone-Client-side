@@ -16,6 +16,7 @@ const looks = {
   cancelled: ['grey', 'Cancelled'],
   in_progress: ['blue', 'In progress'],
   completed: ['green', 'Completed'],
+  timed_out: ['amber', 'Timed out'],
   missed: ['red', 'Missed'],
   // availability_exceptions.kind
   blocked: ['red', 'Blocked'],

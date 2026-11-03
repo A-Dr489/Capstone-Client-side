@@ -210,7 +210,7 @@ export default function BookingDetailsPage() {
         </section>
       )}
 
-      {['accepted', 'in_progress', 'completed', 'missed'].includes(booking.status) && (
+      {['accepted', 'in_progress', 'completed', 'timed_out', 'missed'].includes(booking.status) && (
         <section className="card section" aria-label="Check-in and payment">
           <div>
             <h2 className="section-title">Check-in, payment and check-out</h2>
@@ -333,6 +333,8 @@ function statusText(booking, other) {
       return `Happening now, until ${formatTime(booking.endAt)}. Confirm the payment, then check out below.`
     case 'completed':
       return 'Completed. Thanks for using RoomBnB!'
+    case 'timed_out':
+      return 'Nobody checked out within 2 hours of the end, so this booking was closed automatically. The steps below show what was confirmed.'
     case 'missed':
       return "You didn't both check in before the end, so this booking was marked as missed."
     default:
