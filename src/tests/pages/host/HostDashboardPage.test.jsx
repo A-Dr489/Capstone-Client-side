@@ -101,4 +101,15 @@ describe('HostDashboardPage', () => {
     expect(apiCall).toHaveBeenCalledWith('delete', '/spaces/4')
     expect(await screen.findByText("You haven't listed a space yet")).toBeInTheDocument()
   })
+
+  it('keeps a space the backend is still deleting, marked "Being deleted", with no edit buttons', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    fakeApi({ 'get /auth/me': { user: owner }, 'get /spaces/mine': { items: [cards[2]], total: 1 }, 'delete /spaces/4': { ok: true, status: 'deleting' } })
+    renderApp('/host')
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }))
+    expect(await screen.findByText('Being deleted')).toBeInTheDocument()
+    expect(screen.getByText(/Will be deleted after its last booking/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Continue editing' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Its bookings' })).toHaveAttribute('href', '/bookings')
+  })
 })

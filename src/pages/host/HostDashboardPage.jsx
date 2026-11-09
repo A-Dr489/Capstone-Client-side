@@ -20,6 +20,8 @@ function statusText(space) {
       return `Live since ${formatDate(space.publishedAt)}. Renters can find and request it.`
     case 'paused':
       return "Paused. Renters can't find it until you turn it back on."
+    case 'deleting':
+      return 'Will be deleted after its last booking. Renters can no longer find or book it.'
     default:
       return ''
   }
@@ -59,13 +61,17 @@ export default function HostDashboardPage() {
     setBusyId(null)
   }
 
+  // Only drafts have a Delete button. The backend answers { status: 'deleted' } (gone at once) or,
+  // for a space with bookings still to come, { status: 'deleting' }: deleted after the last one.
   async function deleteSpace(space) {
     if (!window.confirm(`Delete "${space.title}"? This can't be undone.`)) return
     setError('')
     setBusyId(space.id)
     try {
-      await apiCall('delete', `/spaces/${space.id}`)
-      setSpaces(spaces.filter((s) => s.id !== space.id))
+      const data = await apiCall('delete', `/spaces/${space.id}`)
+      setSpaces(data.status === 'deleting'
+        ? spaces.map((s) => (s.id === space.id ? { ...s, status: 'deleting' } : s))
+        : spaces.filter((s) => s.id !== space.id))
     } catch (err) {
       setError(err.message)
     }
@@ -142,6 +148,10 @@ export default function HostDashboardPage() {
                         <Button variant="secondary" size="sm" onClick={() => changePause(space, 'unpause')} loading={busy}>Turn on</Button>
                       )}
                     </>
+                  )}
+                  {/* A space being deleted can't be edited any more (the backend answers 409); its bookings still run. */}
+                  {space.status === 'deleting' && (
+                    <Link to="/bookings" className="btn btn-secondary btn-sm">Its bookings</Link>
                   )}
                 </div>
               </div>

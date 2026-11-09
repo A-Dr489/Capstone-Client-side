@@ -7,6 +7,7 @@ const looks = {
   draft: ['grey', 'Draft'],
   published: ['green', 'Published'],
   paused: ['grey', 'Paused'],
+  deleting: ['red', 'Being deleted'], // deleted after its last booking (Sprint 3 backend, 8 Nov 2026)
   removed: ['red', 'Removed'],
   // bookings.status
   pending: ['amber', 'Waiting for the owner'],

@@ -75,6 +75,12 @@ export default function BookingDetailsPage() {
     } catch (err) {
       setActionError(err.message)
       setReasonError(err.fields.reason || '')
+      // 409: the booking changed meanwhile (e.g. "This request has expired."), so show it as it is now.
+      if (err.status === 409) {
+        apiCall('get', `/bookings/${id}`)
+          .then((data) => setPage({ id, booking: data.booking, error: null, now: Date.now() }))
+          .catch(() => {})
+      }
     }
     setBusy(false)
   }

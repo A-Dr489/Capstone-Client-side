@@ -30,7 +30,9 @@ export default defineConfig({
     proxy: {
       '/api': { target: BACKEND, changeOrigin: true, configure: allowCookieOnHttp },
       '/uploads': { target: BACKEND, changeOrigin: true },
-      '/socket.io': { target: BACKEND, changeOrigin: true, ws: true },
+      // The live connection. The backend only accepts sites it knows, and http://localhost:5173
+      // isn't one ("Origin not allowed"), so the dev server sends the backend's own address instead.
+      '/socket.io': { target: BACKEND, changeOrigin: true, ws: true, headers: { origin: BACKEND } },
     },
   },
   test: {

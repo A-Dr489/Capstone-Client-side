@@ -10,10 +10,12 @@ const ROUTES = [
 ]
 
 describe('mock routes', () => {
-  it('mocks the Sprint 3 booking endpoints, and nothing of Sprint 1 or 2 (they are live)', () => {
-    expect(findMockRoute('post', '/bookings/quote')).toBeTypeOf('function')
-    expect(findMockRoute('get', '/bookings/mock-booking-1')).toBeTypeOf('function')
-    expect(findMockRoute('post', '/bookings/mock-booking-1/accept')).toBeTypeOf('function')
+  it('mocks nothing: Sprints 1–3 are all live', () => {
+    expect(findMockRoute('get', '/conversations')).toBeNull()
+    expect(findMockRoute('get', '/notifications/unread-count')).toBeNull()
+    expect(findMockRoute('post', '/bookings/quote')).toBeNull()
+    expect(findMockRoute('get', '/bookings/1b4e28ba-2fa1-41d2-883f-0016d3cca427')).toBeNull()
+    expect(findMockRoute('post', '/bookings/1b4e28ba-2fa1-41d2-883f-0016d3cca427/confirm')).toBeNull()
     expect(findMockRoute('get', '/search')).toBeNull()
     expect(findMockRoute('get', '/spaces/mock-space-3')).toBeNull()
     expect(findMockRoute('get', '/users/mock-user-1/spaces')).toBeNull()

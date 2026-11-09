@@ -313,8 +313,12 @@ export default function SpaceAvailabilityPage() {
           <Link to="/host" className="back-link">← {space.title}</Link>
           <h1 className="page-title">Availability</h1>
           <p className="hint" style={{ fontSize: 15 }}>
-            Renters can only request hours inside these times. All times are Sulaimani time. Changes apply to new
-            requests only.
+            Renters can only request hours inside these times. All times are Sulaimani time.
+          </p>
+          <p className="hint" style={{ fontSize: 15 }}>
+            Removing open time (fewer weekly hours, a blocked period, or removing extra hours) cancels the bookings in
+            those hours that start more than 7 days from now, and declines the waiting requests. Bookings in the next
+            7 days still go ahead.
           </p>
         </div>
         <div className="availability-save-top">{saveBar}</div>
