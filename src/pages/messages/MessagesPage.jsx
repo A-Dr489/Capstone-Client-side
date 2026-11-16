@@ -8,6 +8,7 @@ import Avatar from '../../components/ui/display/Avatar'
 import Button from '../../components/ui/form/Button'
 import ErrorMessage from '../../components/ui/display/ErrorMessage'
 import Icon from '../../components/ui/display/Icon'
+import ReportButton from '../../components/ui/form/ReportButton'
 import Spinner from '../../components/ui/display/Spinner'
 import './MessagesPage.css'
 
@@ -237,6 +238,7 @@ export default function MessagesPage() {
                           <p>{m.body}</p>
                           <span>{formatTime(m.createdAt)}</span>
                         </div>
+                        {!mine && <ReportButton targetType="message" targetId={m.id} compact />}
                       </li>
                     )
                   })}

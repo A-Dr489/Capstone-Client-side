@@ -8,6 +8,7 @@ import Button from '../../components/ui/form/Button'
 import ConfirmSteps from '../../components/ui/space/ConfirmSteps'
 import MessageButton from '../../components/ui/space/MessageButton'
 import ReviewSection, { ReviewShown } from '../../components/ui/space/ReviewSection'
+import DisputeBox from '../../components/ui/space/DisputeBox'
 import ErrorMessage from '../../components/ui/display/ErrorMessage'
 import Icon from '../../components/ui/display/Icon'
 import Spinner from '../../components/ui/display/Spinner'
@@ -225,6 +226,11 @@ export default function BookingDetailsPage() {
           <h2 className="section-title">{other.fullName.split(' ')[0]}'s review</h2>
           <ReviewShown review={booking.review} />
         </section>
+      )}
+
+      {/* Phase 4.B: a closed booking can be reported by either side, within 48 h. */}
+      {['completed', 'timed_out', 'missed'].includes(booking.status) && (
+        <DisputeBox bookingId={booking.id} depositKept={booking.depositKept} />
       )}
 
       {['accepted', 'in_progress', 'completed', 'timed_out', 'missed'].includes(booking.status) && (

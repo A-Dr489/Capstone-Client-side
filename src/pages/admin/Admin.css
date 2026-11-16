@@ -1,0 +1,217 @@
+/* The admin pages (Sprint 4): plain tables and cards, no chart library. */
+.admin-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 32px 48px;
+  max-width: 1200px;
+}
+.admin-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.admin-tabs button {
+  padding: 10px 14px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+.admin-tabs button[aria-selected='true'] {
+  color: var(--navy);
+  border-bottom-color: var(--navy);
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.admin-table th,
+.admin-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+.admin-table th {
+  color: var(--muted);
+  font-weight: 700;
+}
+.admin-table-wrap .admin-table {
+  background: var(--surface);
+}
+/* A row that opens something: the whole row is clickable */
+.admin-row-link {
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+.admin-row-link:hover,
+.admin-row-link:focus-within {
+  background: var(--tint);
+}
+.admin-row-link:active {
+  background: #d9e4f3;
+}
+.admin-row-link a {
+  font-weight: 700;
+}
+
+.admin-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 18px;
+  align-items: start;
+}
+.admin-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+.admin-facts dt {
+  color: var(--muted);
+  font-weight: 700;
+}
+.admin-facts dd {
+  margin: 0;
+}
+
+/* The two people's chat on a dispute: the Messages page's bubbles, renter left (blue), owner right (green) */
+.admin-chat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.admin-chat-key::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+.admin-chat-key-renter::before {
+  background: #9dbbe6;
+}
+.admin-chat-key-owner::before {
+  background: #8fcca6;
+}
+.admin-chat {
+  max-height: 480px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.admin-chat-bubbles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-chat-bubbles li {
+  display: flex;
+  flex-direction: column;
+}
+.admin-chat-day {
+  align-self: center;
+  margin: 8px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.admin-chat-bubble {
+  max-width: 80%;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--text);
+}
+.admin-chat-bubble strong {
+  font-size: 12px;
+}
+.admin-chat-bubble strong span {
+  font-weight: 500;
+  color: var(--muted);
+}
+.admin-chat-bubble p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-wrap; /* keep line breaks; still plain text */
+  overflow-wrap: anywhere; /* a long word or link wraps instead of scrolling sideways */
+}
+.admin-chat-time {
+  align-self: flex-end;
+  font-size: 11px;
+  color: var(--muted);
+}
+.admin-chat-renter {
+  align-self: flex-start;
+  border-radius: 14px 14px 14px 4px;
+  background: #e1ebf9;
+}
+.admin-chat-renter strong {
+  color: #1d4a87;
+}
+.admin-chat-owner {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: #e2f2e8;
+}
+.admin-chat-owner strong {
+  color: #1b6139;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: stretch;
+}
+.admin-form button {
+  align-self: flex-start;
+}
+
+@media (max-width: 900px) {
+  .admin-page {
+    padding: 20px 16px 40px;
+  }
+  .admin-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

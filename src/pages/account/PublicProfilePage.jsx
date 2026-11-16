@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
 import { formatMonthYear } from '../../utils/format'
 import Avatar from '../../components/ui/display/Avatar'
 import ErrorMessage from '../../components/ui/display/ErrorMessage'
 import Spinner from '../../components/ui/display/Spinner'
 import SpaceCard from '../../components/ui/space/SpaceCard'
+import ReportButton from '../../components/ui/form/ReportButton'
 import './PublicProfilePage.css'
 
 // FR-02: what anyone can see about a user, opened from "View profile" on a space's page.
@@ -13,6 +15,7 @@ import './PublicProfilePage.css'
 // Never the email, the phone or the ID status.
 export default function PublicProfilePage() {
   const { id } = useParams()
+  const { user: me } = useContext(AuthContext) // for the Report button (not on your own profile)
   // `id` says which user the answers belong to; while it differs, the page is loading.
   const [profile, setProfile] = useState({ id: null, user: null, error: null })
   const [spaces, setSpaces] = useState({ id: null, items: [], error: '' })
@@ -76,6 +79,7 @@ export default function PublicProfilePage() {
               </span>
             )}
           </div>
+          {(!me || me.id !== user.id) && <ReportButton targetType="user" targetId={user.id} label="Report this profile" />}
         </div>
       </header>
 

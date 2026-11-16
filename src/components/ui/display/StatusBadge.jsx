@@ -19,6 +19,10 @@ const looks = {
   completed: ['green', 'Completed'],
   timed_out: ['amber', 'Timed out'],
   missed: ['red', 'Missed'],
+  // disputes.status (Phase 4.B)
+  awaiting_response: ['amber', 'Waiting for a reply'],
+  under_review: ['blue', 'Under review'],
+  resolved: ['green', 'Resolved'],
   // availability_exceptions.kind
   blocked: ['red', 'Blocked'],
   extra: ['blue', 'Extra hours'],

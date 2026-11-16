@@ -1,0 +1,9 @@
+/* The dispute form and the dispute page (Phase 4.B). They reuse the booking page's header,
+   status box and button row (BookingDetailsPage.css), imported here too. */
+@import './BookingDetailsPage.css';
+
+.dispute-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

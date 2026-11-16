@@ -13,6 +13,7 @@ import Icon from '../../components/ui/display/Icon'
 import MapPicker from '../../components/ui/map/MapPicker'
 import PhotoGallery from '../../components/ui/space/PhotoGallery'
 import ReviewSection from '../../components/ui/space/ReviewSection'
+import ReportButton from '../../components/ui/form/ReportButton'
 import Spinner from '../../components/ui/display/Spinner'
 import StarRating from '../../components/ui/display/StarRating'
 import './SpaceDetailsPage.css'
@@ -205,6 +206,7 @@ export default function SpaceDetailsPage() {
               </div>
               <Link to={`/users/${space.owner.id}`} className="btn btn-secondary btn-sm">View profile</Link>
             </div>
+            {(!user || user.id !== space.owner.id) && <ReportButton targetType="space" targetId={space.id} label="Report this space" />}
           </section>
 
           {/* Phase 4.A: a renter with a completed booking here writes, edits or deletes their review. */}

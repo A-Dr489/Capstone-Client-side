@@ -1,0 +1,40 @@
+.dispute-statement,
+.dispute-resolution {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dispute-statement header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dispute-statement header div {
+  display: flex;
+  flex-direction: column;
+}
+.dispute-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.dispute-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dispute-photos img {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.dispute-action {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--tint);
+  font-size: 15px;
+}

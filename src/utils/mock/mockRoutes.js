@@ -1,3 +1,4 @@
+import * as disputes from './mockDisputes'
 import * as reviews from './mockReviews'
 
 // TEMPORARY fake answers for endpoints the backend hasn't built yet.
@@ -16,6 +17,15 @@ const ROUTES = [
   { method: 'patch', path: '/spaces/:id/review', handler: reviews.update },
   { method: 'delete', path: '/spaces/:id/review', handler: reviews.remove },
   { method: 'get', path: '/spaces/:id/reviews', handler: reviews.listForSpace }, // live since Sprint 2; mocked so posted reviews show
+  // Phase 4.B (mockDisputes.js): disputes, the admin's dispute screens, and the Report button
+  { method: 'get', path: '/bookings/:id/dispute', handler: disputes.forBooking },
+  { method: 'post', path: '/bookings/:id/dispute', handler: disputes.open },
+  { method: 'get', path: '/disputes/:id', handler: disputes.details },
+  { method: 'post', path: '/disputes/:id/reply', handler: disputes.reply },
+  { method: 'get', path: '/admin/disputes', handler: disputes.adminList },
+  { method: 'get', path: '/admin/disputes/:id', handler: disputes.adminDetails },
+  { method: 'post', path: '/admin/disputes/:id/resolve', handler: disputes.resolve },
+  { method: 'post', path: '/reports', handler: disputes.report },
 ]
 
 // Returns a function that answers the request (given its query string and body), or null when no

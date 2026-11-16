@@ -21,6 +21,9 @@ const ICONS = {
   booking_timed_out: ['alert', 'amber'],
   booking_missed: ['alert', 'red'],
   review_request: ['star', 'amber'], // Sprint 4: "Rate your booking"
+  dispute_opened: ['flag', 'amber'], // Phase 4.B: the other side reported a problem; reply within 48 h
+  dispute_replied: ['message', 'blue'],
+  dispute_resolved: ['check', 'blue'],
 }
 
 // A list of notifications, used by the bell's drop-down and the notifications page.

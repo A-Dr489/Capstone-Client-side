@@ -22,6 +22,10 @@ import BookingsPage from './pages/bookings/BookingsPage'
 import BookingDetailsPage from './pages/bookings/BookingDetailsPage'
 import MessagesPage from './pages/messages/MessagesPage'
 import NotificationsPage from './pages/account/NotificationsPage'
+import DisputeFormPage from './pages/bookings/DisputeFormPage'
+import DisputeDetailsPage from './pages/bookings/DisputeDetailsPage'
+import AdminDisputesPage from './pages/admin/AdminDisputesPage'
+import AdminDisputePage from './pages/admin/AdminDisputePage'
 
 // Every page of the app and its URL.
 // ProtectedRoute decides who may open the routes inside it (see that file).
@@ -47,6 +51,8 @@ export default function App() {
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/bookings" element={<BookingsPage />} />
             <Route path="/bookings/:id" element={<BookingDetailsPage />} />
+            <Route path="/bookings/:id/report" element={<DisputeFormPage />} />
+            <Route path="/disputes/:id" element={<DisputeDetailsPage />} />
             <Route path="/messages" element={<MessagesPage />} />
             <Route path="/messages/:conversationId" element={<MessagesPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
@@ -66,8 +72,10 @@ export default function App() {
         {/* Admins only */}
         <Route element={<ProtectedRoute roles={['admin']} />}>
           <Route path="/admin" element={<AdminLayout />}>
-            {/* The admin dashboard (users, listings, disputes, reports) is built in Sprint 4 */}
+            {/* The dashboard (stats, users, listings, reports) comes in Phase 4.C; disputes came first (4.B) */}
             <Route index element={<ComingSoonPage title="Admin dashboard" sprint={4} />} />
+            <Route path="disputes" element={<AdminDisputesPage />} />
+            <Route path="disputes/:id" element={<AdminDisputePage />} />
           </Route>
         </Route>
       </Routes>

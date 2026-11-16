@@ -1,0 +1,42 @@
+.report-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.report-toggle:hover {
+  color: var(--error);
+  text-decoration: underline;
+}
+.report-compact .report-toggle {
+  padding: 2px 0;
+  font-size: 12px;
+}
+.report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 360px;
+  margin-top: 6px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+}
+.report-buttons {
+  display: flex;
+  gap: 8px;
+}
+.report-sent {
+  font-size: 13px;
+  color: var(--muted);
+}

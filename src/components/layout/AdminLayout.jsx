@@ -5,8 +5,8 @@ import Icon from '../ui/display/Icon'
 import './AdminLayout.css'
 
 // Wraps every /admin page: the navy sidebar from the design, then the page.
-// Until Sprint 4 there is only the "coming soon" dashboard (the Sprint 1 identity, spaces and visit
-// queues were removed on 18 Oct 2026). Sprint 4 adds users, listings, disputes and reports.
+// The dashboard is still "coming soon" (4.C); the disputes came first, in 4.B. 4.C adds users,
+// listings and reports. (The Sprint 1 identity, spaces and visit queues were removed on 18 Oct 2026.)
 export default function AdminLayout() {
   const { user, logout } = useContext(AuthContext)
   const navigate = useNavigate()
@@ -25,6 +25,7 @@ export default function AdminLayout() {
         </Link>
         <div className="admin-links">
           <NavLink to="/admin" end>Dashboard</NavLink>
+          <NavLink to="/admin/disputes">Disputes</NavLink>
         </div>
         {user && (
           <div className="admin-account">
