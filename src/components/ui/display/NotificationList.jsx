@@ -20,6 +20,7 @@ const ICONS = {
   deposit_kept: ['alert', 'amber'],
   booking_timed_out: ['alert', 'amber'],
   booking_missed: ['alert', 'red'],
+  review_request: ['star', 'amber'], // Sprint 4: "Rate your booking"
 }
 
 // A list of notifications, used by the bell's drop-down and the notifications page.

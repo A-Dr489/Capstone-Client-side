@@ -7,6 +7,7 @@ import Avatar from '../../components/ui/display/Avatar'
 import Button from '../../components/ui/form/Button'
 import ConfirmSteps from '../../components/ui/space/ConfirmSteps'
 import MessageButton from '../../components/ui/space/MessageButton'
+import ReviewSection, { ReviewShown } from '../../components/ui/space/ReviewSection'
 import ErrorMessage from '../../components/ui/display/ErrorMessage'
 import Icon from '../../components/ui/display/Icon'
 import Spinner from '../../components/ui/display/Spinner'
@@ -213,6 +214,16 @@ export default function BookingDetailsPage() {
             </form>
           )}
           <ErrorMessage message={actionError} />
+        </section>
+      )}
+
+      {/* Phase 4.A: the renter reviews the space (one review per space) from a completed booking,
+          not a timed-out one. The owner sees the renter's review of the space, read only. */}
+      {booking.status === 'completed' && !isOwner && <ReviewSection spaceId={booking.space.id} spaceTitle={booking.space.title} />}
+      {booking.status === 'completed' && isOwner && booking.review && (
+        <section className="card section" aria-label="Review">
+          <h2 className="section-title">{other.fullName.split(' ')[0]}'s review</h2>
+          <ReviewShown review={booking.review} />
         </section>
       )}
 

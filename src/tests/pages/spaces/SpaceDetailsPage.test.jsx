@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import apiCall from '../../../utils/apiCall'
-import { backendError, fakeApi, renderApp } from '../../testUtils'
+import { backendError, fakeApi, owner, renderApp, renter } from '../../testUtils'
 
 vi.mock('../../../utils/apiCall', () => ({ default: vi.fn() }))
 vi.mock('../../../components/ui/map/MapPicker', () => ({
@@ -159,5 +159,58 @@ describe('SpaceDetailsPage', () => {
     renderApp('/spaces/mock-space-3')
     await userEvent.click(await screen.findByRole('button', { name: 'Back to search' }))
     expect(await screen.findByLabelText('Category')).toBeInTheDocument() // the search page
+  })
+
+  describe('your review (Phase 4.A)', () => {
+    const mine = { id: 'r9', rating: 5, comment: 'Loved it.', createdAt: '2026-11-10T10:00:00Z', updatedAt: '2026-11-10T10:00:00Z' }
+
+    it('lets a renter with a completed booking post a review, and loads the list again', async () => {
+      let posted = null
+      fakeApi({
+        'get /auth/me': { user: renter },
+        'get /spaces/mock-space-3': { space },
+        'get /spaces/mock-space-3/reviews': () => (posted ? { items: [review(9, 4)], total: 1 } : { items: [], total: 0 }),
+        'get /spaces/mock-space-3/my-review': { review: null, canReview: true },
+        'post /spaces/mock-space-3/review': (body) => (posted = { review: { ...mine, ...body } }),
+      })
+      renderApp('/spaces/mock-space-3')
+      expect(await screen.findByRole('heading', { name: 'Review this space' })).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('radio', { name: '4 stars' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Post review' }))
+      expect(await screen.findByRole('heading', { name: 'Your review' })).toBeInTheDocument()
+      expect(await screen.findByText('Comment 9')).toBeInTheDocument() // the list, loaded again
+    })
+
+    it('shows the review already written, with Edit and Delete, instead of the form', async () => {
+      fakeApi({
+        'get /auth/me': { user: renter },
+        'get /spaces/mock-space-3': { space },
+        'get /spaces/mock-space-3/reviews': { items: [], total: 0 },
+        'get /spaces/mock-space-3/my-review': { review: mine, canReview: true },
+      })
+      renderApp('/spaces/mock-space-3')
+      expect(await screen.findByRole('heading', { name: 'Your review' })).toBeInTheDocument()
+      expect(screen.getByText('Loved it.')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Post review' })).not.toBeInTheDocument()
+    })
+
+    it('shows nothing to someone without a completed booking, and never asks for the owner or a visitor', async () => {
+      fakeApi({
+        'get /auth/me': { user: renter },
+        'get /spaces/mock-space-3': { space },
+        'get /spaces/mock-space-3/reviews': { items: [], total: 0 },
+        'get /spaces/mock-space-3/my-review': { review: null, canReview: false },
+      })
+      const { unmount } = renderApp('/spaces/mock-space-3')
+      expect(await screen.findByRole('heading', { level: 1, name: space.title })).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Review this space' })).not.toBeInTheDocument()
+      unmount()
+
+      fakeApi({ 'get /auth/me': { user: { ...owner, id: 'mock-user-1' } }, 'get /spaces/mock-space-3': { space }, 'get /spaces/mock-space-3/reviews': { items: [], total: 0 } })
+      renderApp('/spaces/mock-space-3')
+      expect(await screen.findByRole('heading', { level: 1, name: space.title })).toBeInTheDocument()
+      expect(apiCall.mock.calls.some(([, u]) => u === '/spaces/mock-space-3/my-review')).toBe(false)
+    })
   })
 })

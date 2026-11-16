@@ -1,3 +1,5 @@
+import * as reviews from './mockReviews'
+
 // TEMPORARY fake answers for endpoints the backend hasn't built yet.
 // apiCall uses them only when VITE_USE_MOCKS=true; every other request goes to the real backend.
 // When an endpoint is ready on the backend, delete its line from ROUTES (FRONTEND_DOCS.md, Phase 2.A).
@@ -6,8 +8,15 @@
 // (or a promise of it). Routes marked `mockIdsOnly` answer only for fake ids (starting with "mock-");
 // any other id goes to the real backend, so a route like GET /spaces/:id never catches GET /spaces/mine.
 //
-// Empty since 9 Nov 2026: all of Sprints 1–3 is live (BACKEND_RESPONSE_SPRINT3.md). Kept for Sprint 4.
-const ROUTES = []
+// All of Sprints 1–3 is live (BACKEND_RESPONSE_SPRINT3.md, 9 Nov 2026).
+const ROUTES = [
+  // Sprint 4, Phase 4.A (mockReviews.js): one review per renter and space. The bookings are real.
+  { method: 'get', path: '/spaces/:id/my-review', handler: reviews.mine },
+  { method: 'post', path: '/spaces/:id/review', handler: reviews.create },
+  { method: 'patch', path: '/spaces/:id/review', handler: reviews.update },
+  { method: 'delete', path: '/spaces/:id/review', handler: reviews.remove },
+  { method: 'get', path: '/spaces/:id/reviews', handler: reviews.listForSpace }, // live since Sprint 2; mocked so posted reviews show
+]
 
 // Returns a function that answers the request (given its query string and body), or null when no
 // mock route matches.

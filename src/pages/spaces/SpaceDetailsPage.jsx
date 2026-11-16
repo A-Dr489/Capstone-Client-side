@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
 import { formatDate, formatMonthYear, formatPrice } from '../../utils/format'
 import AvailabilityCalendar from '../../components/ui/space/AvailabilityCalendar'
@@ -11,6 +12,7 @@ import ErrorMessage from '../../components/ui/display/ErrorMessage'
 import Icon from '../../components/ui/display/Icon'
 import MapPicker from '../../components/ui/map/MapPicker'
 import PhotoGallery from '../../components/ui/space/PhotoGallery'
+import ReviewSection from '../../components/ui/space/ReviewSection'
 import Spinner from '../../components/ui/display/Spinner'
 import StarRating from '../../components/ui/display/StarRating'
 import './SpaceDetailsPage.css'
@@ -24,11 +26,13 @@ const REVIEWS_PAGE = 10
 export default function SpaceDetailsPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { user } = useContext(AuthContext)
   // `id` says which space the answer belongs to; while it differs, the page is loading.
   const [page, setPage] = useState({ id: null, space: null, error: null })
   const [reviews, setReviews] = useState({ id: null, items: [], total: 0 }) // `id`: as for the page
   const [reviewsLoading, setReviewsLoading] = useState(false)
   const [reviewsError, setReviewsError] = useState('')
+  const [reloadReviews, setReloadReviews] = useState(0) // bumped after the renter's own review changes
 
   useEffect(() => {
     let outdated = false
@@ -39,6 +43,13 @@ export default function SpaceDetailsPage() {
       .catch((err) => {
         if (!outdated) setPage({ id, space: null, error: err })
       })
+    return () => {
+      outdated = true
+    }
+  }, [id])
+
+  useEffect(() => {
+    let outdated = false
     apiCall('get', `/spaces/${id}/reviews`, null, { page: 1, limit: REVIEWS_PAGE })
       .then((data) => {
         if (!outdated) setReviews({ id, items: data.items, total: data.total })
@@ -47,7 +58,7 @@ export default function SpaceDetailsPage() {
     return () => {
       outdated = true
     }
-  }, [id])
+  }, [id, reloadReviews])
 
   async function loadMoreReviews() {
     setReviewsLoading(true)
@@ -195,6 +206,11 @@ export default function SpaceDetailsPage() {
               <Link to={`/users/${space.owner.id}`} className="btn btn-secondary btn-sm">View profile</Link>
             </div>
           </section>
+
+          {/* Phase 4.A: a renter with a completed booking here writes, edits or deletes their review. */}
+          {user && user.id !== space.owner.id && (
+            <ReviewSection spaceId={space.id} spaceTitle={space.title} onChange={() => setReloadReviews((n) => n + 1)} />
+          )}
 
           <section className="card section">
             <h2 className="section-title">

@@ -1,0 +1,29 @@
+.review-form,
+.review-shown {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.review-form > div:has(textarea) {
+  align-self: stretch;
+}
+.review-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.review-stars {
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: #e0a100;
+}
+.review-stars span {
+  color: #d5d9e0;
+}
+.review-comment {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
