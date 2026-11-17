@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
 import { onSocket } from '../../utils/socket'
 import { formatDate, formatPhone, formatPrice, formatTime, formatTimeRange } from '../../utils/format'
@@ -28,6 +29,7 @@ const DAY = 24 * 3600000
 // checklist (ConfirmSteps, Phase 3.B).
 export default function BookingDetailsPage() {
   const { id } = useParams()
+  const { standing, reloadStanding } = useContext(AuthContext) // strikes, for the late-cancel warning (4.C)
   // `id` says which booking the answer belongs to; while it differs, the page is loading.
   // `now` is when it arrived: the 24-hour rule and the cancel button are judged from that moment.
   const [page, setPage] = useState({ id: null, booking: null, error: null, now: 0 })
@@ -72,6 +74,7 @@ export default function BookingDetailsPage() {
     try {
       const data = await apiCall('post', `/bookings/${id}/${name}`, body)
       setPage({ id, booking: data.booking, error: null, now: Date.now() })
+      if (data.booking.isLateCancellation) reloadStanding() // a strike (Phase 4.C)
       setAction(null)
       setReason('')
     } catch (err) {
@@ -194,7 +197,7 @@ export default function BookingDetailsPage() {
               {action === 'cancel' && lateCancel && (
                 <p className="booking-late">
                   It starts in less than 24 hours, so this is a <strong>late cancellation</strong>. It is counted on your
-                  public profile.
+                  public profile{standing ? `, and ${strikeText(standing.strikes + 1)}` : ''}.
                 </p>
               )}
               <TextArea
@@ -326,6 +329,13 @@ export default function BookingDetailsPage() {
       </p>
     </div>
   )
+}
+
+// What the next strike means (Phase 4.C): warnings for 1–3, a 7-day booking block on the 4th.
+function strikeText(next) {
+  if (next >= 4) return "it is your 4th strike: you won't be able to book or take bookings for 7 days"
+  const nth = ['1st', '2nd', '3rd'][next - 1]
+  return `it is your ${nth} strike (a warning; the 4th blocks booking for 7 days)`
 }
 
 // The sentence under the title: what the status means for this person.

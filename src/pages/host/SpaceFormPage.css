@@ -152,9 +152,11 @@
   bottom: 6px;
   left: 6px;
   display: flex;
+  flex-wrap: wrap; /* on a narrow phone tile, "Make cover" goes on its own row instead of squeezing */
   justify-content: flex-end;
   gap: 4px;
 }
+/* An outline and a shadow so the buttons show on a white photo too (phone check, Phase 4.D) */
 .photo-actions button {
   min-width: 32px;
   height: 32px;
@@ -162,9 +164,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: none;
+  border: 1px solid #c9d3e3;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
   color: var(--navy);
   font-family: inherit;
   font-size: 13px;

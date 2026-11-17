@@ -17,9 +17,10 @@
 .calendar-scroll {
   overflow-x: auto;
 }
+/* No minimum width: at 360 px the card leaves ~288 px, and a 320 px minimum pushed Monday out of
+   sight (phone check, Phase 4.D). Seven narrow day columns still fit. */
 .calendar-table {
   width: 100%;
-  min-width: 320px;
   border-collapse: separate;
   border-spacing: 3px 0;
   table-layout: fixed;

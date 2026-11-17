@@ -35,7 +35,27 @@ describe('admin disputes (Phase 4.B)', () => {
     expect(screen.getByRole('link', { name: 'Disputes' })).toBeInTheDocument() // the sidebar
     await userEvent.click(screen.getByRole('tab', { name: 'Resolved' }))
     expect(await screen.findByText('Nothing here.')).toBeInTheDocument()
-    expect(apiCall).toHaveBeenCalledWith('get', '/admin/disputes', null, { status: 'resolved', page: 1, limit: 20 })
+    expect(apiCall).toHaveBeenCalledWith('get', '/admin/disputes', null, { status: 'resolved', sort: 'newest', page: 1, limit: 20 })
+  })
+
+  it('orders oldest first to decide, lets the admin flip it, and a new tab goes back to its own default', async () => {
+    fakeApi({
+      'get /auth/me': { user: admin },
+      'get /admin/disputes': (data, query) => ({ items: [dispute({ id: `d-${query.sort}-${query.page}` })], total: 2 }),
+    })
+    renderApp('/admin/disputes')
+    expect(await screen.findByText('Meeting room')).toBeInTheDocument()
+    expect(apiCall).toHaveBeenCalledWith('get', '/admin/disputes', null, { status: 'under_review', sort: 'oldest', page: 1, limit: 20 })
+    expect(screen.getByLabelText('Order')).toHaveValue('oldest')
+
+    await userEvent.selectOptions(screen.getByLabelText('Order'), 'newest')
+    expect(apiCall).toHaveBeenCalledWith('get', '/admin/disputes', null, { status: 'under_review', sort: 'newest', page: 1, limit: 20 })
+    await screen.findByText('Meeting room')
+    await userEvent.click(screen.getByRole('button', { name: 'Show more' })) // the next page keeps the order
+    expect(apiCall).toHaveBeenCalledWith('get', '/admin/disputes', null, { status: 'under_review', sort: 'newest', page: 2, limit: 20 })
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Waiting for a reply' }))
+    expect(apiCall).toHaveBeenCalledWith('get', '/admin/disputes', null, { status: 'awaiting_response', sort: 'oldest', page: 1, limit: 20 })
   })
 
   it('opens a dispute when anywhere on its row is clicked', async () => {

@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../../contexts/AuthContext'
 import apiCall from '../../../utils/apiCall'
-import { MAX_DAYS_AHEAD, addDays, formatPrice, sulaimaniDate, toUtcIso } from '../../../utils/format'
+import { MAX_DAYS_AHEAD, addDays, formatDate, formatPrice, formatTime, sulaimaniDate, toUtcIso } from '../../../utils/format'
 import { minutesOf, timeOf } from '../../../utils/time'
 import Button from '../form/Button'
 import ErrorMessage from '../display/ErrorMessage'
@@ -20,7 +20,7 @@ const HOUR = 3600000
 // (POST /bookings/quote) and books (POST /bookings). An instant-booking space is confirmed at once;
 // otherwise the booking is a request the owner answers within 12 hours (PLAN.md, Phase 3.A).
 export default function BookingPanel({ space }) {
-  const { user } = useContext(AuthContext)
+  const { user, standing } = useContext(AuthContext)
   const navigate = useNavigate()
   const today = sulaimaniDate()
   const instant = !space.requiresApproval
@@ -137,6 +137,18 @@ export default function BookingPanel({ space }) {
         {kind}
         <Button fullWidth disabled>{instant ? 'Book now' : 'Send request'}</Button>
         <p className="hint">Confirm your email address to book. The link is in the email we sent you.</p>
+      </div>
+    )
+  }
+  // Phase 4.C: blocked from booking (4 strikes or a suspension); the banner says until when.
+  if (standing && standing.blocked) {
+    return (
+      <div className="booking-panel">
+        {kind}
+        <Button fullWidth disabled>{instant ? 'Book now' : 'Send request'}</Button>
+        <p className="hint">
+          You can't book until {formatDate(standing.bookingBlockedUntil)}, {formatTime(standing.bookingBlockedUntil)}.
+        </p>
       </div>
     )
   }

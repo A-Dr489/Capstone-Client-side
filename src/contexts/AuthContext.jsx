@@ -1,9 +1,9 @@
-import { createContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useEffect, useState } from 'react'
 import apiCall from '../utils/apiCall'
 import { connectSocket, disconnectSocket } from '../utils/socket'
 
 // Who is logged in, available to every page:
-//   const { user, setUser, loading, logout } = useContext(AuthContext)
+//   const { user, setUser, loading, logout, standing, reloadStanding } = useContext(AuthContext)
 // `user` is null when logged out. `loading` is true until the first /auth/me answer arrives.
 // The login token itself is an httpOnly cookie, so it never appears here.
 // (The lint rule below only affects hot reload: editing this file reloads the whole page in dev.
@@ -37,6 +37,19 @@ export function AuthProvider({ children }) {
     return () => disconnectSocket()
   }, [userId])
 
+  // Phase 4.C: the strike system. `standing` = { strikes, blocked, bookingBlockedUntil } of the
+  // logged-in user (null until loaded, or when logged out). While `blocked`, they can't book or take
+  // bookings (4 strikes, or a suspension by the admin). reloadStanding() after a late cancellation.
+  const [standingState, setStandingState] = useState({ userId: null, standing: null })
+  const reloadStanding = useCallback(() => {
+    if (!userId) return
+    apiCall('get', '/users/me/standing')
+      .then((data) => setStandingState({ userId, standing: data }))
+      .catch(() => {}) // without it the app works as if there were no strikes; the backend still refuses
+  }, [userId])
+  useEffect(() => reloadStanding(), [reloadStanding])
+  const standing = standingState.userId === userId ? standingState.standing : null
+
   async function logout() {
     try {
       await apiCall('post', '/auth/logout')
@@ -45,5 +58,7 @@ export function AuthProvider({ children }) {
     }
   }
 
-  return <AuthContext.Provider value={{ user, setUser, loading, logout }}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={{ user, setUser, loading, logout, standing, reloadStanding }}>{children}</AuthContext.Provider>
+  )
 }

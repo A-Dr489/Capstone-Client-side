@@ -1,3 +1,4 @@
+import * as admin from './mockAdmin'
 import * as disputes from './mockDisputes'
 import * as reviews from './mockReviews'
 
@@ -26,6 +27,15 @@ const ROUTES = [
   { method: 'get', path: '/admin/disputes/:id', handler: disputes.adminDetails },
   { method: 'post', path: '/admin/disputes/:id/resolve', handler: disputes.resolve },
   { method: 'post', path: '/reports', handler: disputes.report },
+  // Phase 4.C (mockAdmin.js): the strike standing, and the admin dashboard
+  { method: 'get', path: '/users/me/standing', handler: admin.standing },
+  { method: 'get', path: '/admin/stats', handler: admin.stats },
+  { method: 'get', path: '/admin/users', handler: admin.listUsers },
+  { method: 'post', path: '/admin/users/:id/status', handler: admin.changeUser },
+  { method: 'get', path: '/admin/spaces', handler: admin.listSpaces },
+  { method: 'post', path: '/admin/spaces/:id/status', handler: admin.changeSpace },
+  { method: 'get', path: '/admin/reports', handler: admin.listReports },
+  { method: 'post', path: '/admin/reports/:id/close', handler: admin.closeReport },
 ]
 
 // Returns a function that answers the request (given its query string and body), or null when no

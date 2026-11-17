@@ -1,13 +1,15 @@
 import { useContext, useState } from 'react'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
+import { formatDate, formatTime } from '../../utils/format'
 import Icon from '../ui/display/Icon'
 import './AccountBanner.css'
 
-// The yellow bar under the navbar while the user's email isn't confirmed (it blocks booking,
-// messaging and listing). The owner-ID messages were removed with ID checks on 18 Oct 2026.
+// The bar under the navbar: yellow while the user's email isn't confirmed (it blocks booking,
+// messaging and listing); red while they are blocked from booking (Phase 4.C, the strike system).
+// The owner-ID messages were removed with ID checks on 18 Oct 2026.
 export default function AccountBanner() {
-  const { user, setUser } = useContext(AuthContext)
+  const { user, setUser, standing } = useContext(AuthContext)
   const [resendState, setResendState] = useState('') // '' | 'sending' | 'sent' | 'failed'
 
   if (!user) return null
@@ -40,6 +42,20 @@ export default function AccountBanner() {
             {resendState === 'sending' ? 'Sending…' : 'Send a new link'}
           </button>
         )}
+      </div>
+    )
+  }
+
+  // Phase 4.C: blocked from booking (4 strikes, or a suspension by our team).
+  if (standing && standing.blocked) {
+    const until = `${formatDate(standing.bookingBlockedUntil)}, ${formatTime(standing.bookingBlockedUntil)}`
+    return (
+      <div className="account-banner account-banner-blocked" role="status">
+        <Icon name="alert" size={20} />
+        <span>
+          You can't book or take bookings until <strong>{until}</strong>. You can still log in, chat and finish the bookings
+          you already have.
+        </span>
       </div>
     )
   }

@@ -100,12 +100,15 @@
     gap: 12px;
     padding: 14px 16px;
   }
+  /* The five links wrap onto two rows instead of scrolling, so "Users" and "Listings" aren't
+     hidden past the edge on a phone (phone check, Phase 4.D) */
   .admin-links {
     flex-direction: row;
-    overflow-x: auto;
+    flex-wrap: wrap;
   }
   .admin-links a {
     white-space: nowrap;
+    padding: 9px 12px;
   }
   .admin-account {
     flex-direction: row;

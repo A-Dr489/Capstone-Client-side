@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import apiCall from '../../../utils/apiCall'
 import { formatWhen } from '../../../utils/format'
+import safeLink from '../../../utils/safeLink'
 import { NOTIFICATIONS_READ } from '../../../utils/socket'
 import Icon from './Icon'
 import './NotificationList.css'
@@ -24,6 +25,11 @@ const ICONS = {
   dispute_opened: ['flag', 'amber'], // Phase 4.B: the other side reported a problem; reply within 48 h
   dispute_replied: ['message', 'blue'],
   dispute_resolved: ['check', 'blue'],
+  strike_warning: ['alert', 'amber'], // Phase 4.C: "This is your 2nd strike…"
+  booking_blocked: ['alert', 'red'], // 4th strike or a suspension: "You can't book until…"
+  strikes_changed: ['alert', 'amber'], // an admin changed the count: "An admin changed your strikes from 2 to 3: …"
+  space_paused: ['clock', 'grey'], // our team paused your space
+  space_removed: ['close', 'red'], // our team removed your space
 }
 
 // A list of notifications, used by the bell's drop-down and the notifications page.
@@ -41,7 +47,8 @@ export default function NotificationList({ items, onRead, onOpen }) {
         .catch(() => {}) // it stays unread on the server; the next visit shows it again
     }
     if (onOpen) onOpen()
-    navigate(notification.link)
+    const to = safeLink(notification.link) // only RoomBnB's own pages
+    if (to) navigate(to)
   }
 
   return (

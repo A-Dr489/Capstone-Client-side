@@ -6,3 +6,16 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Security headers on every page (security pass, Phase 4.D, 17 Nov 2026):
+# - no other site may show RoomBnB in a frame (stops "clickjacking", e.g. a hidden admin Ban button)
+# - the browser must trust the file types we send
+# - other sites see only our domain in the Referer, never a page's path
+# - location only for our own pages ("Use my current location", "My location"); no camera or microphone
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(self), camera=(), microphone=()"

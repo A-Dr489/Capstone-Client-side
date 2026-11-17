@@ -99,14 +99,16 @@ export async function reply({ id }, query, form) {
 
 // ---------- the admin's side ----------
 
-// GET /admin/disputes?status=&page=&limit=   open ones oldest first, resolved newest first
+// GET /admin/disputes?status=&sort=newest|oldest&page=&limit=
+// Without sort: open ones oldest first, resolved newest first.
 export async function adminList(params, query) {
   const user = await admin()
   const page = Math.max(1, Number(query.page) || 1)
   const limit = Math.min(100, Number(query.limit) || 20)
+  const sort = query.sort || (query.status === 'resolved' ? 'newest' : 'oldest')
   const found = all()
     .filter((d) => !query.status || d.status === query.status)
-    .sort((a, b) => (query.status === 'resolved' ? -1 : 1) * a.statement.at.localeCompare(b.statement.at))
+    .sort((a, b) => (sort === 'newest' ? -1 : 1) * a.statement.at.localeCompare(b.statement.at))
   return { items: found.slice((page - 1) * limit, page * limit).map((d) => answer(d, user)), total: found.length }
 }
 
@@ -205,7 +207,10 @@ function find(id, user) {
   return dispute
 }
 
-// The job: 48 h without a reply → under review.
+// The job: 48 h without a reply → under review. (Also used by the admin's stats, mockAdmin.js.)
+export function allDisputes() {
+  return all()
+}
 function all() {
   if (!db.disputes) db.disputes = startingDisputes()
   for (const d of db.disputes) {

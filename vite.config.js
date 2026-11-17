@@ -38,5 +38,14 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/tests/setupTests.js',
+    // Coverage slows the long page tests down past the default 5 s, so they failed now and then.
+    testTimeout: 15000,
+    // npm run test:coverage (Phase 4.D): the app's own code only, not the tests or the temporary mocks
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/tests/**', 'src/utils/mock/**', 'src/main.jsx'],
+      reporter: ['text-summary', 'text', 'html'],
+    },
   },
 })

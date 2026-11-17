@@ -22,6 +22,8 @@ function statusText(space) {
       return "Paused. Renters can't find it until you turn it back on."
     case 'deleting':
       return 'Will be deleted after its last booking. Renters can no longer find or book it.'
+    case 'removed':
+      return `Removed by RoomBnB${space.removedReason ? `: “${space.removedReason}”` : '.'} It can't be published again.`
     default:
       return ''
   }
@@ -34,12 +36,23 @@ export default function HostDashboardPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState(null) // the card whose button is working
+  const [upcoming, setUpcoming] = useState({}) // space id -> its bookings still to come (Phase 4.C)
 
   useEffect(() => {
     apiCall('get', '/spaces/mine', null, { limit: 100 })
       .then((data) => setSpaces(data.items))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
+
+    // Phase 4.C: how many confirmed or happening bookings each space still has, for the pause
+    // warning and to allow Delete. (The backend also refuses a delete with bookings to come.)
+    Promise.all(['upcoming', 'active'].map((tab) => apiCall('get', '/bookings', null, { as: 'owner', tab, page: 1, limit: 100 })))
+      .then((lists) => {
+        const counts = {}
+        lists.flatMap((l) => l.items).forEach((b) => (counts[b.space.id] = (counts[b.space.id] || 0) + 1))
+        setUpcoming(counts)
+      })
+      .catch(() => {}) // without it, pausing asks nothing and the backend still guards the delete
 
     // The user's role may have changed since login (publishing the first space makes them an
     // owner), so ask again. This is how the navbar learns to say "Host dashboard".
@@ -50,6 +63,12 @@ export default function HostDashboardPage() {
 
   // Pause / unpause: the answer is the updated space, so only its status changes on the card.
   async function changePause(space, action) {
+    // Pausing doesn't cancel confirmed bookings, so say so first (your choice, Phase 4.C).
+    const count = upcoming[space.id] || 0
+    if (action === 'pause' && count > 0) {
+      const many = count === 1 ? '1 upcoming booking' : `${count} upcoming bookings`
+      if (!window.confirm(`You have ${many} for this space. Pausing doesn't cancel ${count === 1 ? 'it' : 'them'}: those renters still come. Waiting requests are declined. Pause it?`)) return
+    }
     setError('')
     setBusyId(space.id)
     try {
@@ -61,8 +80,9 @@ export default function HostDashboardPage() {
     setBusyId(null)
   }
 
-  // Only drafts have a Delete button. The backend answers { status: 'deleted' } (gone at once) or,
-  // for a space with bookings still to come, { status: 'deleting' }: deleted after the last one.
+  // Drafts, and paused spaces with no bookings to come (Phase 4.C, your rule), have a Delete button.
+  // The backend answers { status: 'deleted' } (gone at once), or, from an older rule, { status:
+  // 'deleting' } (deleted after its last booking), which the card still shows.
   async function deleteSpace(space) {
     if (!window.confirm(`Delete "${space.title}"? This can't be undone.`)) return
     setError('')
@@ -147,7 +167,13 @@ export default function HostDashboardPage() {
                       ) : (
                         <Button variant="secondary" size="sm" onClick={() => changePause(space, 'unpause')} loading={busy}>Turn on</Button>
                       )}
+                      {space.status === 'paused' && (
+                        <Button variant="secondary" size="sm" onClick={() => deleteSpace(space)} disabled={busy || upcoming[space.id] > 0}>Delete</Button>
+                      )}
                     </>
+                  )}
+                  {space.status === 'paused' && upcoming[space.id] > 0 && (
+                    <p className="hint" style={{ flexBasis: '100%' }}>Cancel or finish its upcoming bookings first to delete it.</p>
                   )}
                   {/* A space being deleted can't be edited any more (the backend answers 409); its bookings still run. */}
                   {space.status === 'deleting' && (

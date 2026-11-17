@@ -9,6 +9,10 @@
   line-height: 1.45;
   border-bottom: 1px solid #f1dda8;
 }
+.account-banner-blocked {
+  background: #fbe3e3;
+  color: #7a1b1f;
+}
 .account-banner a {
   color: #5e3e00;
   font-weight: 700;

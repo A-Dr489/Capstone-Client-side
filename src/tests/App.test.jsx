@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { admin, backendError, fakeApi, owner, renderApp, renter } from './testUtils'
 
@@ -45,12 +45,14 @@ describe('App routes', () => {
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
   })
 
-  it('shows the admin a "coming soon" dashboard in the admin sidebar (the queues were removed)', async () => {
+  it('shows the admin the dashboard in the admin sidebar, with the five sections', async () => {
     fakeApi({ 'get /auth/me': { user: admin } })
     renderApp('/admin')
     expect(await screen.findByRole('heading', { level: 1, name: 'Admin dashboard' })).toBeInTheDocument()
-    expect(screen.getByText('This page is coming in Sprint 4.')).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'Admin' })).toBeInTheDocument()
+    const nav = screen.getByRole('navigation', { name: 'Admin' })
+    for (const name of ['Dashboard', 'Disputes', 'Reports', 'Users', 'Listings']) {
+      expect(within(nav).getByRole('link', { name })).toBeInTheDocument()
+    }
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
   })
 

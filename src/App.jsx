@@ -6,7 +6,6 @@ import ProtectedRoute from './components/layout/ProtectedRoute'
 import SearchPage from './pages/spaces/SearchPage'
 import SpaceDetailsPage from './pages/spaces/SpaceDetailsPage'
 import PublicProfilePage from './pages/account/PublicProfilePage'
-import ComingSoonPage from './pages/ComingSoonPage'
 import NotFoundPage from './pages/NotFoundPage'
 import LoginPage from './pages/account/LoginPage'
 import RegisterPage from './pages/account/RegisterPage'
@@ -24,6 +23,10 @@ import MessagesPage from './pages/messages/MessagesPage'
 import NotificationsPage from './pages/account/NotificationsPage'
 import DisputeFormPage from './pages/bookings/DisputeFormPage'
 import DisputeDetailsPage from './pages/bookings/DisputeDetailsPage'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+import AdminUsersPage from './pages/admin/AdminUsersPage'
+import AdminListingsPage from './pages/admin/AdminListingsPage'
+import AdminReportsPage from './pages/admin/AdminReportsPage'
 import AdminDisputesPage from './pages/admin/AdminDisputesPage'
 import AdminDisputePage from './pages/admin/AdminDisputePage'
 
@@ -72,8 +75,10 @@ export default function App() {
         {/* Admins only */}
         <Route element={<ProtectedRoute roles={['admin']} />}>
           <Route path="/admin" element={<AdminLayout />}>
-            {/* The dashboard (stats, users, listings, reports) comes in Phase 4.C; disputes came first (4.B) */}
-            <Route index element={<ComingSoonPage title="Admin dashboard" sprint={4} />} />
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="listings" element={<AdminListingsPage />} />
+            <Route path="reports" element={<AdminReportsPage />} />
             <Route path="disputes" element={<AdminDisputesPage />} />
             <Route path="disputes/:id" element={<AdminDisputePage />} />
           </Route>
