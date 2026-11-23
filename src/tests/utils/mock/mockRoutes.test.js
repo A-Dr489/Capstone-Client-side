@@ -10,10 +10,10 @@ const ROUTES = [
 ]
 
 describe('mock routes', () => {
-  it('mocks only the Sprint 4 review endpoints: Sprints 1–3 are all live', () => {
-    expect(findMockRoute('post', '/spaces/1b4e28ba-2fa1-41d2-883f-0016d3cca427/review')).toBeTypeOf('function')
-    expect(findMockRoute('get', '/spaces/1b4e28ba-2fa1-41d2-883f-0016d3cca427/my-review')).toBeTypeOf('function')
-    expect(findMockRoute('get', '/spaces/1b4e28ba-2fa1-41d2-883f-0016d3cca427/reviews')).toBeTypeOf('function')
+  it('mocks nothing: Sprints 1–4 are all live (23 Nov 2026)', () => {
+    expect(findMockRoute('post', '/spaces/1b4e28ba-2fa1-41d2-883f-0016d3cca427/review')).toBeNull()
+    expect(findMockRoute('get', '/admin/stats')).toBeNull()
+    expect(findMockRoute('get', '/users/me/standing')).toBeNull()
     expect(findMockRoute('get', '/conversations')).toBeNull()
     expect(findMockRoute('get', '/notifications/unread-count')).toBeNull()
     expect(findMockRoute('post', '/bookings/quote')).toBeNull()

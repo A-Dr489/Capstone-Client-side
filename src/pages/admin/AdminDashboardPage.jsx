@@ -31,10 +31,10 @@ export default function AdminDashboardPage() {
             </Tile>
             <Tile title="Open reports" value={s.openReports} link="/admin/reports" urgent={s.openReports > 0} />
             <Tile title="Users" value={s.users.total} link="/admin/users">
-              {s.users.owners} owners · {s.users.blocked} blocked · {s.users.banned} banned
+              {s.users.owners} {s.users.owners === 1 ? 'owner' : 'owners'} · {s.users.blocked} blocked · {s.users.banned} banned
             </Tile>
             <Tile title="Published spaces" value={s.spaces.published} link="/admin/listings">
-              {s.spaces.paused} paused · {s.spaces.removed} removed · {s.spaces.draft} drafts
+              {s.spaces.paused} paused · {s.spaces.removed} removed · {s.spaces.draft} {s.spaces.draft === 1 ? 'draft' : 'drafts'}
             </Tile>
           </div>
           <BookingsCard month={s.bookingsThisMonth} lastMonth={s.bookingsLastMonth} months={page.months} />

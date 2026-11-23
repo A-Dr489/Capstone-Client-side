@@ -50,8 +50,11 @@ function toReadableError(err) {
   else if (err.response.data && err.response.data.error) message = err.response.data.error
   else if (err.response.status === 413) message = 'This file is too large to upload.'
 
-  const error = new Error(message)
+  // `fields._` (Sprint 4, e.g. "You can't change an admin's account.") belongs to no input: it becomes
+  // the message shown above the form, so the pages that show `message` when `fields` is empty show it.
+  const { _: general, ...fields } = (err.response && err.response.data && err.response.data.fields) || {}
+  const error = new Error(general || message)
   error.status = err.response ? err.response.status : 0
-  error.fields = (err.response && err.response.data && err.response.data.fields) || {}
+  error.fields = fields
   return error
 }

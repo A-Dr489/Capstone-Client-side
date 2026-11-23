@@ -88,6 +88,15 @@ describe('apiCall', () => {
     window.removeEventListener(SESSION_ENDED, listener)
   })
 
+  it('turns fields._ (an error for no input) into the message, leaving the real fields', async () => {
+    request.mockRejectedValue({
+      response: { status: 400, data: { error: 'Please correct the highlighted fields', fields: { _: "You can't change an admin's account." } } },
+    })
+    await expect(apiCall('post', '/admin/users/u1/status', {})).rejects.toMatchObject({
+      message: "You can't change an admin's account.", status: 400, fields: {},
+    })
+  })
+
   // MOCK: the next two tests go if src/utils/mock/ is ever deleted
   it('answers a mocked endpoint from the mock when VITE_USE_MOCKS=true, without a request', async () => {
     vi.stubEnv('VITE_USE_MOCKS', 'true')
