@@ -160,6 +160,10 @@ export default function HostDashboardPage() {
                   )}
                   {(space.status === 'published' || space.status === 'paused') && (
                     <>
+                      {/* The public page, as renters see it (only a published space has one) */}
+                      {space.status === 'published' && (
+                        <Link to={`/spaces/${space.id}`} className="btn btn-secondary btn-sm">View page</Link>
+                      )}
                       <Link to={`/host/spaces/${space.id}/edit`} className="btn btn-secondary btn-sm">Edit</Link>
                       <Link to={`/host/spaces/${space.id}/availability`} className="btn btn-secondary btn-sm">Availability</Link>
                       {space.status === 'published' ? (

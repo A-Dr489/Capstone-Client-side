@@ -1,7 +1,7 @@
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { AuthContext } from '../../contexts/AuthContext'
 import apiCall from '../../utils/apiCall'
-import { formatMonthYear } from '../../utils/format'
+import { formatDate, formatMonthYear, formatTime } from '../../utils/format'
 import { imageFileError, passwordError, phoneError, toFullPhone, toLocalPhone } from '../../utils/validation'
 import Avatar from '../../components/ui/display/Avatar'
 import Button from '../../components/ui/form/Button'
@@ -17,7 +17,9 @@ const roleNames = { user: 'Renter', owner: 'Space owner', admin: 'Admin' }
 // FR-02: the logged-in user's own profile: details, photo, password, and whether the
 // email is confirmed. Only reachable when logged in (ProtectedRoute).
 export default function ProfilePage() {
-  const { user, setUser } = useContext(AuthContext)
+  const { user, setUser, standing, reloadStanding } = useContext(AuthContext)
+  // The strike count may have changed since login (an admin, a dispute decision): ask again.
+  useEffect(() => reloadStanding(), [reloadStanding])
 
   // Personal details form
   const [fullName, setFullName] = useState(user.fullName)
@@ -128,11 +130,26 @@ export default function ProfilePage() {
               <span>Late cancellations</span>
               <strong>{user.lateCancellations}</strong>
             </div>
+            {/* Your own strikes (4.D, your choice: only here, never on the public profile) */}
+            {standing && (
+              <div className="profile-row">
+                <span>Strikes</span>
+                <strong>{standing.strikes} of 4</strong>
+              </div>
+            )}
             <div className="profile-row">
               <span>Role</span>
               <strong>{roleNames[user.role]}</strong>
             </div>
           </div>
+          {standing && (standing.strikes > 0 || standing.blocked) && (
+            <p className="hint profile-strikes-hint">
+              {standing.blocked
+                ? `You can't book or take bookings until ${formatDate(standing.bookingBlockedUntil)}, ${formatTime(standing.bookingBlockedUntil)}.`
+                : 'Late cancellations and no-shows add a strike. After 3 warnings, the 4th blocks booking for 7 days.'}{' '}
+              90 days without a new strike reset the count to 0.
+            </p>
+          )}
         </aside>
 
         <div className="profile-main">

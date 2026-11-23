@@ -47,8 +47,10 @@ describe('HostDashboardPage', () => {
     expect(published.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/host/spaces/1/edit')
     expect(published.getByRole('link', { name: 'Availability' })).toHaveAttribute('href', '/host/spaces/1/availability')
     expect(published.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+    expect(published.getByRole('link', { name: 'View page' })).toHaveAttribute('href', '/spaces/1') // its public page
 
     expect(within(cardFor('Space 2')).getByRole('button', { name: 'Turn on' })).toBeInTheDocument()
+    expect(within(cardFor('Space 2')).queryByRole('link', { name: 'View page' })).not.toBeInTheDocument() // paused: no public page
 
     const draft = within(cardFor('Space 4'))
     expect(draft.getByText('Draft')).toBeInTheDocument()
@@ -57,6 +59,7 @@ describe('HostDashboardPage', () => {
     expect(draft.getByRole('link', { name: 'Continue editing' })).toHaveAttribute('href', '/host/spaces/4/edit')
     expect(draft.getByRole('link', { name: 'Availability' })).toHaveAttribute('href', '/host/spaces/4/availability')
     expect(draft.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
+    expect(draft.queryByRole('link', { name: 'View page' })).not.toBeInTheDocument()
   })
 
   it('asks for the user again, so a user who published their first space becomes an owner in the navbar', async () => {

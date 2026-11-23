@@ -5,6 +5,11 @@
   gap: 28px;
 }
 
+.profile-strikes-hint {
+  margin: 0;
+  font-size: 13px;
+  text-align: left;
+}
 .profile-summary {
   width: 320px;
   flex-shrink: 0;

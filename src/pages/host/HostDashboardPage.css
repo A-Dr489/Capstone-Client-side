@@ -68,6 +68,10 @@
   flex-wrap: wrap;
   padding-top: 4px;
 }
+/* The buttons fill each row, so a button that wraps (e.g. Pause, after "View page") isn't left alone */
+.host-card-actions .btn {
+  flex-grow: 1;
+}
 
 @media (max-width: 1000px) {
   .host-grid {
@@ -84,8 +88,5 @@
   }
   .host-card-photo {
     height: 130px;
-  }
-  .host-card-actions .btn {
-    flex-grow: 1;
   }
 }

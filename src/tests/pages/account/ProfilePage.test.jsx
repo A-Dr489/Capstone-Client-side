@@ -22,6 +22,24 @@ describe('ProfilePage', () => {
     expect(screen.getByLabelText('Email')).toHaveAttribute('readonly')
   })
 
+  it('shows your own strikes, separate from late cancellations, and asks for them again on opening', async () => {
+    fakeApi({ 'get /auth/me': { user: renter }, 'get /users/me/standing': { strikes: 1, blocked: false, bookingBlockedUntil: null } })
+    renderApp('/profile')
+    expect(await screen.findByText('1 of 4')).toBeInTheDocument()
+    expect(screen.getByText('Strikes')).toBeInTheDocument()
+    expect(screen.getByText(/After 3 warnings, the 4th blocks booking for 7 days\. 90 days without a new strike/)).toBeInTheDocument()
+    expect(screen.getByText('Late cancellations').nextElementSibling).toHaveTextContent('0') // a strike isn't a late cancellation
+    // once after login (AuthContext) and once more when the profile opens
+    expect(apiCall.mock.calls.filter(([, url]) => url === '/users/me/standing').length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('says until when you are blocked', async () => {
+    fakeApi({ 'get /auth/me': { user: renter }, 'get /users/me/standing': { strikes: 4, blocked: true, bookingBlockedUntil: '2026-11-30T11:00:00Z' } })
+    renderApp('/profile')
+    expect(await screen.findByText('4 of 4')).toBeInTheDocument()
+    expect(screen.getByText(/You can't book or take bookings until Mon 30 Nov 2026, 14:00\./)).toBeInTheDocument()
+  })
+
   it('never mentions an owner ID (ID checks were removed)', async () => {
     fakeApi({ 'get /auth/me': { user: owner } })
     renderApp('/profile')
